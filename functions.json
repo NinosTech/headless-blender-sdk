@@ -1,0 +1,1803 @@
+[
+  {
+    "name": "scene_inspect",
+    "description": "Start here. Read the brief, current revision and counts, or page through a collection. Set detail to see editable fields.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Commit number or draft ID. Omit for the current commit.",
+          "title": "Revision"
+        },
+        "collection": {
+          "default": "summary",
+          "enum": [
+            "summary",
+            "nodes",
+            "materials",
+            "lights",
+            "constraints",
+            "camera",
+            "render"
+          ],
+          "title": "Collection",
+          "type": "string"
+        },
+        "names": {
+          "default": [],
+          "items": {
+            "maxLength": 63,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Names",
+          "type": "array"
+        },
+        "search": {
+          "default": "",
+          "description": "Case-insensitive name substring.",
+          "maxLength": 128,
+          "title": "Search",
+          "type": "string"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        },
+        "root": {
+          "anyOf": [
+            {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Include this node and all descendants.",
+          "title": "Root"
+        },
+        "detail": {
+          "default": false,
+          "title": "Detail",
+          "type": "boolean"
+        },
+        "sequence": {
+          "anyOf": [
+            {
+              "enum": [
+                "vertices",
+                "faces",
+                "outline",
+                "profile",
+                "points",
+                "steps"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Page through one node's geometry array with offset and limit. Supply collection=nodes and one name.",
+          "title": "Sequence"
+        },
+        "offset": {
+          "default": 0,
+          "maximum": 10000000,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 32,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_guide",
+    "description": "Get a short workflow with examples, or the exact JSON Schema for one topic. No project or Blender state changes.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "default": "workflow",
+          "enum": [
+            "workflow",
+            "scene",
+            "geometry",
+            "constraints",
+            "edits",
+            "view"
+          ],
+          "title": "Topic",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_validate",
+    "description": "Validate a standalone scene, including references and rule syntax, without saving it or running Blender.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "scene": {
+          "additionalProperties": true,
+          "title": "Scene",
+          "type": "object"
+        }
+      },
+      "required": [
+        "scene"
+      ],
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_create",
+    "description": "Initialize an empty project. Pass a scene object containing nodes. Use scene_guide for the schema.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "scene": {
+          "additionalProperties": true,
+          "title": "Scene",
+          "type": "object"
+        },
+        "message": {
+          "default": "Initial scene",
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scene"
+      ],
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_edit",
+    "description": "Atomically apply named operations in order. Use commit=false to try a variant and repair=true to solve constraints before saving.",
+    "type": "function",
+    "parameters": {
+      "$defs": {
+        "Add": {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "add",
+              "title": "Op",
+              "type": "string"
+            },
+            "collection": {
+              "default": "nodes",
+              "enum": [
+                "nodes",
+                "materials",
+                "lights",
+                "constraints"
+              ],
+              "title": "Collection",
+              "type": "string"
+            },
+            "value": {
+              "additionalProperties": true,
+              "minProperties": 1,
+              "title": "Value",
+              "type": "object"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ],
+          "title": "Add",
+          "type": "object"
+        },
+        "Configure": {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "set",
+              "title": "Op",
+              "type": "string"
+            },
+            "field": {
+              "enum": [
+                "scene",
+                "camera",
+                "render"
+              ],
+              "title": "Field",
+              "type": "string"
+            },
+            "changes": {
+              "additionalProperties": true,
+              "minProperties": 1,
+              "title": "Changes",
+              "type": "object"
+            }
+          },
+          "required": [
+            "op",
+            "field",
+            "changes"
+          ],
+          "title": "Configure",
+          "type": "object"
+        },
+        "Duplicate": {
+          "additionalProperties": false,
+          "description": "Copy a subtree, optionally in a linear, circular or helical array about parent Z.",
+          "properties": {
+            "op": {
+              "const": "duplicate",
+              "title": "Op",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "Name",
+              "type": "string"
+            },
+            "to": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "To",
+              "type": "string"
+            },
+            "count": {
+              "default": 1,
+              "maximum": 512,
+              "minimum": 1,
+              "title": "Count",
+              "type": "integer"
+            },
+            "offset": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                }
+              ],
+              "title": "Offset",
+              "type": "array"
+            },
+            "angle": {
+              "default": 0,
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "title": "Angle",
+              "type": "number"
+            },
+            "pivot": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                }
+              ],
+              "title": "Pivot",
+              "type": "array"
+            },
+            "copy_constraints": {
+              "default": false,
+              "title": "Copy Constraints",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "to"
+          ],
+          "title": "Duplicate",
+          "type": "object"
+        },
+        "ExposureGoal": {
+          "additionalProperties": false,
+          "description": "Opt in to matching the subject's median display luminance, in 8-bit units.",
+          "properties": {
+            "subject": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "Subject",
+              "type": "string"
+            },
+            "median": {
+              "default": 125,
+              "maximum": 245,
+              "minimum": 10,
+              "title": "Median",
+              "type": "integer"
+            },
+            "tolerance": {
+              "default": 12,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Tolerance",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "subject"
+          ],
+          "title": "ExposureGoal",
+          "type": "object"
+        },
+        "Remove": {
+          "additionalProperties": false,
+          "description": "Cascade applies only to nodes. It includes descendants and associated rules.",
+          "properties": {
+            "collection": {
+              "default": "nodes",
+              "enum": [
+                "nodes",
+                "materials",
+                "lights",
+                "constraints"
+              ],
+              "title": "Collection",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "Name",
+              "type": "string"
+            },
+            "op": {
+              "const": "remove",
+              "title": "Op",
+              "type": "string"
+            },
+            "cascade": {
+              "default": false,
+              "title": "Cascade",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "op"
+          ],
+          "title": "Remove",
+          "type": "object"
+        },
+        "Rename": {
+          "additionalProperties": false,
+          "description": "Rename an element and all of its references.",
+          "properties": {
+            "collection": {
+              "default": "nodes",
+              "enum": [
+                "nodes",
+                "materials",
+                "lights",
+                "constraints"
+              ],
+              "title": "Collection",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "Name",
+              "type": "string"
+            },
+            "op": {
+              "const": "rename",
+              "title": "Op",
+              "type": "string"
+            },
+            "to": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "op",
+            "to"
+          ],
+          "title": "Rename",
+          "type": "object"
+        },
+        "Splice": {
+          "additionalProperties": false,
+          "description": "Replace a range in a geometry array at a zero-based index. Face indices are not renumbered.",
+          "properties": {
+            "op": {
+              "const": "splice",
+              "title": "Op",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "Name",
+              "type": "string"
+            },
+            "field": {
+              "enum": [
+                "vertices",
+                "faces",
+                "outline",
+                "profile",
+                "points",
+                "steps"
+              ],
+              "title": "Field",
+              "type": "string"
+            },
+            "index": {
+              "minimum": 0,
+              "title": "Index",
+              "type": "integer"
+            },
+            "delete": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Delete",
+              "type": "integer"
+            },
+            "items": {
+              "default": [],
+              "items": {},
+              "maxItems": 16384,
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "op",
+            "name",
+            "field",
+            "index"
+          ],
+          "title": "Splice",
+          "type": "object"
+        },
+        "Tagged": {
+          "additionalProperties": false,
+          "description": "Apply the same field changes to all nodes with an exact tag.",
+          "properties": {
+            "op": {
+              "const": "tagged",
+              "title": "Op",
+              "type": "string"
+            },
+            "tag": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "Tag",
+              "type": "string"
+            },
+            "changes": {
+              "additionalProperties": true,
+              "minProperties": 1,
+              "title": "Changes",
+              "type": "object"
+            }
+          },
+          "required": [
+            "op",
+            "tag",
+            "changes"
+          ],
+          "title": "Tagged",
+          "type": "object"
+        },
+        "Transform": {
+          "additionalProperties": false,
+          "description": "Parent-space translation, additive XYZ Euler angles in degrees, multiplicative scale.",
+          "properties": {
+            "op": {
+              "const": "transform",
+              "title": "Op",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "Name",
+              "type": "string"
+            },
+            "translate": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                }
+              ],
+              "title": "Translate",
+              "type": "array"
+            },
+            "rotate": {
+              "default": [
+                0,
+                0,
+                0
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                }
+              ],
+              "title": "Rotate",
+              "type": "array"
+            },
+            "scale": {
+              "default": [
+                1,
+                1,
+                1
+              ],
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000.0,
+                  "type": "number"
+                },
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000.0,
+                  "type": "number"
+                },
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000.0,
+                  "type": "number"
+                }
+              ],
+              "title": "Scale",
+              "type": "array"
+            }
+          },
+          "required": [
+            "op",
+            "name"
+          ],
+          "title": "Transform",
+          "type": "object"
+        },
+        "Update": {
+          "additionalProperties": false,
+          "description": "Merge fields by name. Nested geometry keeps its other parameters unless its kind changes.",
+          "properties": {
+            "collection": {
+              "default": "nodes",
+              "enum": [
+                "nodes",
+                "materials",
+                "lights",
+                "constraints"
+              ],
+              "title": "Collection",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "Name",
+              "type": "string"
+            },
+            "op": {
+              "const": "update",
+              "title": "Op",
+              "type": "string"
+            },
+            "changes": {
+              "additionalProperties": true,
+              "minProperties": 1,
+              "title": "Changes",
+              "type": "object"
+            }
+          },
+          "required": [
+            "name",
+            "op",
+            "changes"
+          ],
+          "title": "Update",
+          "type": "object"
+        },
+        "View": {
+          "additionalProperties": false,
+          "description": "Camera or an orthographic preset. Image coordinates run from (0,0) at top left to (1,1) at bottom right.",
+          "properties": {
+            "view": {
+              "default": "camera",
+              "enum": [
+                "camera",
+                "front",
+                "back",
+                "left",
+                "right",
+                "top",
+                "bottom",
+                "iso"
+              ],
+              "title": "View",
+              "type": "string"
+            },
+            "focus": {
+              "default": [],
+              "items": {
+                "maxLength": 63,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Focus",
+              "type": "array"
+            },
+            "fit": {
+              "default": true,
+              "title": "Fit",
+              "type": "boolean"
+            },
+            "isolate": {
+              "default": false,
+              "title": "Isolate",
+              "type": "boolean"
+            },
+            "margin": {
+              "default": 0.08,
+              "exclusiveMaximum": 0.5,
+              "minimum": 0,
+              "title": "Margin",
+              "type": "number"
+            },
+            "size": {
+              "default": 512,
+              "maximum": 1536,
+              "minimum": 64,
+              "title": "Size",
+              "type": "integer"
+            },
+            "samples": {
+              "default": 6,
+              "maximum": 64,
+              "minimum": 1,
+              "title": "Samples",
+              "type": "integer"
+            },
+            "grid": {
+              "default": 128,
+              "maximum": 384,
+              "minimum": 16,
+              "title": "Grid",
+              "type": "integer"
+            }
+          },
+          "title": "View",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "description": "Current numeric head from scene_inspect. Prevents stale writes.",
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Base",
+          "type": "integer"
+        },
+        "draft": {
+          "anyOf": [
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Start from an existing draft of this base.",
+          "title": "Draft"
+        },
+        "commit": {
+          "default": true,
+          "description": "False saves a reviewable draft without advancing head.",
+          "title": "Commit",
+          "type": "boolean"
+        },
+        "view": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/View"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Preview the candidate before publishing. Use {} for the authored camera."
+        },
+        "exposure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExposureGoal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional median luminance goal. Enables automatic repair."
+        },
+        "max_steps": {
+          "default": 8,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "message": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message",
+          "type": "string"
+        },
+        "edits": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "add": "#/$defs/Add",
+                "duplicate": "#/$defs/Duplicate",
+                "remove": "#/$defs/Remove",
+                "rename": "#/$defs/Rename",
+                "set": "#/$defs/Configure",
+                "splice": "#/$defs/Splice",
+                "tagged": "#/$defs/Tagged",
+                "transform": "#/$defs/Transform",
+                "update": "#/$defs/Update"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Add"
+              },
+              {
+                "$ref": "#/$defs/Update"
+              },
+              {
+                "$ref": "#/$defs/Remove"
+              },
+              {
+                "$ref": "#/$defs/Rename"
+              },
+              {
+                "$ref": "#/$defs/Configure"
+              },
+              {
+                "$ref": "#/$defs/Transform"
+              },
+              {
+                "$ref": "#/$defs/Duplicate"
+              },
+              {
+                "$ref": "#/$defs/Tagged"
+              },
+              {
+                "$ref": "#/$defs/Splice"
+              }
+            ]
+          },
+          "maxItems": 512,
+          "minItems": 1,
+          "title": "Edits",
+          "type": "array"
+        },
+        "repair": {
+          "default": false,
+          "title": "Repair",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "base",
+        "message",
+        "edits"
+      ],
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_measure",
+    "description": "Evaluate Blender geometry, projection, topology and constraints. Request measurements for specific names and pairwise bounds gaps and triangle surface intersections.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Commit number or draft ID. Omit for the current commit.",
+          "title": "Revision"
+        },
+        "names": {
+          "default": [],
+          "items": {
+            "maxLength": 63,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Names",
+          "type": "array"
+        },
+        "pairs": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maxLength": 63,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+                "type": "string"
+              },
+              {
+                "maxLength": 63,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 32,
+          "title": "Pairs",
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_preview",
+    "description": "Render the authored camera or a focused preset. Returns PNGs, brightness, visible objects and optional first-hit masks. This leaves the scene unchanged.",
+    "type": "function",
+    "parameters": {
+      "$defs": {
+        "View": {
+          "additionalProperties": false,
+          "description": "Camera or an orthographic preset. Image coordinates run from (0,0) at top left to (1,1) at bottom right.",
+          "properties": {
+            "view": {
+              "default": "camera",
+              "enum": [
+                "camera",
+                "front",
+                "back",
+                "left",
+                "right",
+                "top",
+                "bottom",
+                "iso"
+              ],
+              "title": "View",
+              "type": "string"
+            },
+            "focus": {
+              "default": [],
+              "items": {
+                "maxLength": 63,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Focus",
+              "type": "array"
+            },
+            "fit": {
+              "default": true,
+              "title": "Fit",
+              "type": "boolean"
+            },
+            "isolate": {
+              "default": false,
+              "title": "Isolate",
+              "type": "boolean"
+            },
+            "margin": {
+              "default": 0.08,
+              "exclusiveMaximum": 0.5,
+              "minimum": 0,
+              "title": "Margin",
+              "type": "number"
+            },
+            "size": {
+              "default": 512,
+              "maximum": 1536,
+              "minimum": 64,
+              "title": "Size",
+              "type": "integer"
+            },
+            "samples": {
+              "default": 6,
+              "maximum": 64,
+              "minimum": 1,
+              "title": "Samples",
+              "type": "integer"
+            },
+            "grid": {
+              "default": 128,
+              "maximum": 384,
+              "minimum": 16,
+              "title": "Grid",
+              "type": "integer"
+            }
+          },
+          "title": "View",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Commit number or draft ID. Omit for the current commit.",
+          "title": "Revision"
+        },
+        "view": {
+          "$ref": "#/$defs/View",
+          "default": {
+            "view": "camera",
+            "focus": [],
+            "fit": true,
+            "isolate": false,
+            "margin": 0.08,
+            "size": 512,
+            "samples": 6,
+            "grid": 128
+          }
+        },
+        "additional_views": {
+          "default": [],
+          "items": {
+            "enum": [
+              "camera",
+              "front",
+              "back",
+              "left",
+              "right",
+              "top",
+              "bottom",
+              "iso"
+            ],
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Additional Views",
+          "type": "array"
+        },
+        "mask": {
+          "default": false,
+          "title": "Mask",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_pick",
+    "description": "Ray cast at normalized x,y with the preview's view settings, from top left (0,0) to bottom right (1,1). Return the first surface hit.",
+    "type": "function",
+    "parameters": {
+      "$defs": {
+        "View": {
+          "additionalProperties": false,
+          "description": "Camera or an orthographic preset. Image coordinates run from (0,0) at top left to (1,1) at bottom right.",
+          "properties": {
+            "view": {
+              "default": "camera",
+              "enum": [
+                "camera",
+                "front",
+                "back",
+                "left",
+                "right",
+                "top",
+                "bottom",
+                "iso"
+              ],
+              "title": "View",
+              "type": "string"
+            },
+            "focus": {
+              "default": [],
+              "items": {
+                "maxLength": 63,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Focus",
+              "type": "array"
+            },
+            "fit": {
+              "default": true,
+              "title": "Fit",
+              "type": "boolean"
+            },
+            "isolate": {
+              "default": false,
+              "title": "Isolate",
+              "type": "boolean"
+            },
+            "margin": {
+              "default": 0.08,
+              "exclusiveMaximum": 0.5,
+              "minimum": 0,
+              "title": "Margin",
+              "type": "number"
+            },
+            "size": {
+              "default": 512,
+              "maximum": 1536,
+              "minimum": 64,
+              "title": "Size",
+              "type": "integer"
+            },
+            "samples": {
+              "default": 6,
+              "maximum": 64,
+              "minimum": 1,
+              "title": "Samples",
+              "type": "integer"
+            },
+            "grid": {
+              "default": 128,
+              "maximum": 384,
+              "minimum": 16,
+              "title": "Grid",
+              "type": "integer"
+            }
+          },
+          "title": "View",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Commit number or draft ID. Omit for the current commit.",
+          "title": "Revision"
+        },
+        "view": {
+          "$ref": "#/$defs/View",
+          "default": {
+            "view": "camera",
+            "focus": [],
+            "fit": true,
+            "isolate": false,
+            "margin": 0.08,
+            "size": 512,
+            "samples": 6,
+            "grid": 128
+          }
+        },
+        "x": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_repair",
+    "description": "Solve world-space placement and camera constraints. Recheck in Blender and optionally match median brightness. Unresolved corrections leave history unchanged.",
+    "type": "function",
+    "parameters": {
+      "$defs": {
+        "ExposureGoal": {
+          "additionalProperties": false,
+          "description": "Opt in to matching the subject's median display luminance, in 8-bit units.",
+          "properties": {
+            "subject": {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "title": "Subject",
+              "type": "string"
+            },
+            "median": {
+              "default": 125,
+              "maximum": 245,
+              "minimum": 10,
+              "title": "Median",
+              "type": "integer"
+            },
+            "tolerance": {
+              "default": 12,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Tolerance",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "subject"
+          ],
+          "title": "ExposureGoal",
+          "type": "object"
+        },
+        "View": {
+          "additionalProperties": false,
+          "description": "Camera or an orthographic preset. Image coordinates run from (0,0) at top left to (1,1) at bottom right.",
+          "properties": {
+            "view": {
+              "default": "camera",
+              "enum": [
+                "camera",
+                "front",
+                "back",
+                "left",
+                "right",
+                "top",
+                "bottom",
+                "iso"
+              ],
+              "title": "View",
+              "type": "string"
+            },
+            "focus": {
+              "default": [],
+              "items": {
+                "maxLength": 63,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Focus",
+              "type": "array"
+            },
+            "fit": {
+              "default": true,
+              "title": "Fit",
+              "type": "boolean"
+            },
+            "isolate": {
+              "default": false,
+              "title": "Isolate",
+              "type": "boolean"
+            },
+            "margin": {
+              "default": 0.08,
+              "exclusiveMaximum": 0.5,
+              "minimum": 0,
+              "title": "Margin",
+              "type": "number"
+            },
+            "size": {
+              "default": 512,
+              "maximum": 1536,
+              "minimum": 64,
+              "title": "Size",
+              "type": "integer"
+            },
+            "samples": {
+              "default": 6,
+              "maximum": 64,
+              "minimum": 1,
+              "title": "Samples",
+              "type": "integer"
+            },
+            "grid": {
+              "default": 128,
+              "maximum": 384,
+              "minimum": 16,
+              "title": "Grid",
+              "type": "integer"
+            }
+          },
+          "title": "View",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "description": "Current numeric head from scene_inspect. Prevents stale writes.",
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Base",
+          "type": "integer"
+        },
+        "draft": {
+          "anyOf": [
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Start from an existing draft of this base.",
+          "title": "Draft"
+        },
+        "commit": {
+          "default": true,
+          "description": "False saves a reviewable draft without advancing head.",
+          "title": "Commit",
+          "type": "boolean"
+        },
+        "view": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/View"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Preview the candidate before publishing. Use {} for the authored camera."
+        },
+        "exposure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExposureGoal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional median luminance goal. Enables automatic repair."
+        },
+        "max_steps": {
+          "default": 8,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "message": {
+          "default": "Repair constraints",
+          "maxLength": 2000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base"
+      ],
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_history",
+    "description": "List commits, their intent and stored draft alternatives. Pass before to page older history.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before"
+        },
+        "draft_base": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Draft Base"
+        },
+        "limit": {
+          "default": 12,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_compare",
+    "description": "Compare two commits or drafts by element name and changed field paths. Omit end to compare against the current head.",
+    "type": "function",
+    "parameters": {
+      "$defs": {
+        "View": {
+          "additionalProperties": false,
+          "description": "Camera or an orthographic preset. Image coordinates run from (0,0) at top left to (1,1) at bottom right.",
+          "properties": {
+            "view": {
+              "default": "camera",
+              "enum": [
+                "camera",
+                "front",
+                "back",
+                "left",
+                "right",
+                "top",
+                "bottom",
+                "iso"
+              ],
+              "title": "View",
+              "type": "string"
+            },
+            "focus": {
+              "default": [],
+              "items": {
+                "maxLength": 63,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+                "type": "string"
+              },
+              "maxItems": 128,
+              "title": "Focus",
+              "type": "array"
+            },
+            "fit": {
+              "default": true,
+              "title": "Fit",
+              "type": "boolean"
+            },
+            "isolate": {
+              "default": false,
+              "title": "Isolate",
+              "type": "boolean"
+            },
+            "margin": {
+              "default": 0.08,
+              "exclusiveMaximum": 0.5,
+              "minimum": 0,
+              "title": "Margin",
+              "type": "number"
+            },
+            "size": {
+              "default": 512,
+              "maximum": 1536,
+              "minimum": 64,
+              "title": "Size",
+              "type": "integer"
+            },
+            "samples": {
+              "default": 6,
+              "maximum": 64,
+              "minimum": 1,
+              "title": "Samples",
+              "type": "integer"
+            },
+            "grid": {
+              "default": 128,
+              "maximum": 384,
+              "minimum": 16,
+              "title": "Grid",
+              "type": "integer"
+            }
+          },
+          "title": "View",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          ],
+          "title": "Start"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "view": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/View"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Render both revisions. Equal dimensions also produce a 3x difference image and an interactive review HTML file."
+        }
+      },
+      "required": [
+        "start"
+      ],
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_accept",
+    "description": "Promote an existing reviewed draft to the next commit without regenerating it. Its base must still be current.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "description": "Current numeric head from scene_inspect. Prevents stale writes.",
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Base",
+          "type": "integer"
+        },
+        "draft": {
+          "pattern": "^d_[0-9a-f]{24}$",
+          "title": "Draft",
+          "type": "string"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        }
+      },
+      "required": [
+        "base",
+        "draft"
+      ],
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_restore",
+    "description": "Restore a previous commit as a new revision, keeping the entire undo and redo history.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "description": "Current numeric head from scene_inspect. Prevents stale writes.",
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Base",
+          "type": "integer"
+        },
+        "revision": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        }
+      },
+      "required": [
+        "base",
+        "revision"
+      ],
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
+    "name": "scene_export",
+    "description": "Export the chosen commit or draft to a new project directory. Every build includes JSON and a manifest. Enforces declared geometric constraints by default.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Commit number or draft ID. Omit for the current commit.",
+          "title": "Revision"
+        },
+        "formats": {
+          "default": [
+            "blend",
+            "png"
+          ],
+          "items": {
+            "enum": [
+              "blend",
+              "glb",
+              "png"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Formats",
+          "type": "array"
+        },
+        "require_constraints": {
+          "default": true,
+          "title": "Require Constraints",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "strict": false
+  }
+]

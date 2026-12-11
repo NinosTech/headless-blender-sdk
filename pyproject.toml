@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "headless-blender-sdk"
+version = "0.2.0"
+description = "Define typed scenes outside Blender and compile them in background workers"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "kiwisolver>=1.4.7",
+    "pillow>=11",
+    "pydantic>=2.12,<3",
+]
+
+[project.urls]
+Repository = "https://github.com/NinosTech/headless-blender-sdk"
+Issues = "https://github.com/NinosTech/headless-blender-sdk/issues"
+
+[project.scripts]
+blender-sdk = "blender_sdk.cli:main"
+
+[project.optional-dependencies]
+mcp = [
+    "mcp>=1.15,<2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/blender_sdk"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff", "jsonschema>=4", "mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["blender: launches a real Blender executable"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["_worker.py", "_blender/"]
+
+[tool.pydantic-mypy]
+init_typed = true

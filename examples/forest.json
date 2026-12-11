@@ -1,0 +1,4518 @@
+{
+  "brief": "Create a forest-green catalog variant with a brass shutter and a larger lens. Preserve the orange version for comparison.",
+  "camera": {
+    "lens_mm": 87.0,
+    "location": [
+      5.421884893179086,
+      -11.949186833206461,
+      5.348597011711924
+    ],
+    "name": "Camera",
+    "ortho_scale": null,
+    "target": [
+      0.05970398445764308,
+      -0.0044678808956586935,
+      1.2992294496167143
+    ]
+  },
+  "constraints": [
+    {
+      "axis": "z",
+      "edge": "min",
+      "kind": "align",
+      "name": "Rest on tabletop",
+      "offset": 0.0,
+      "subject": "Body",
+      "target": "Table",
+      "target_edge": "max"
+    },
+    {
+      "kind": "frame",
+      "margin": 0.1,
+      "min_fill": 0.73,
+      "name": "Hero framing",
+      "subject": "Body"
+    }
+  ],
+  "lights": [
+    {
+      "color": "#ffffff",
+      "kind": "area",
+      "location": [
+        -3.8,
+        -4.7,
+        7.4
+      ],
+      "name": "Key",
+      "power": 950.0,
+      "size": 5.0,
+      "target": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "color": "#daeaff",
+      "kind": "area",
+      "location": [
+        5.0,
+        -3.0,
+        4.1
+      ],
+      "name": "Fill",
+      "power": 410.0,
+      "size": 4.0,
+      "target": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "color": "#fff1df",
+      "kind": "area",
+      "location": [
+        1.4,
+        3.6,
+        6.0
+      ],
+      "name": "Rim",
+      "power": 970.0,
+      "size": 3.8,
+      "target": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "coat": 0.35,
+      "color": "#0c5849",
+      "metallic": 0.12,
+      "name": "Paint",
+      "roughness": 0.33
+    },
+    {
+      "color": "#fff1d8",
+      "metallic": 0.22,
+      "name": "Ivory",
+      "roughness": 0.32
+    },
+    {
+      "color": "#e3dfd6",
+      "metallic": 0.86,
+      "name": "Chrome",
+      "roughness": 0.24
+    },
+    {
+      "color": "#191e27",
+      "metallic": 0.0,
+      "name": "Rubber",
+      "roughness": 0.62
+    },
+    {
+      "color": "#323846",
+      "metallic": 0.62,
+      "name": "Graphite",
+      "roughness": 0.3
+    },
+    {
+      "color": "#102336",
+      "metallic": 0.62,
+      "name": "Glass",
+      "roughness": 0.14
+    },
+    {
+      "color": "#267179",
+      "metallic": 0.65,
+      "name": "Iris",
+      "roughness": 0.19
+    },
+    {
+      "color": "#060918",
+      "metallic": 0.0,
+      "name": "Black",
+      "roughness": 0.22
+    },
+    {
+      "color": "#ffac43",
+      "metallic": 0.0,
+      "name": "Lamp",
+      "roughness": 0.25
+    },
+    {
+      "color": "#cfbfaa",
+      "metallic": 0.0,
+      "name": "Backdrop",
+      "roughness": 0.85
+    },
+    {
+      "color": "#edae5c",
+      "metallic": 0.77,
+      "name": "Brass",
+      "roughness": 0.24
+    }
+  ],
+  "name": "Pocket camera",
+  "nodes": [
+    {
+      "bevel": 0.0,
+      "geometry": null,
+      "location": [
+        0.0,
+        0.0,
+        2.8610229518832853e-08
+      ],
+      "material": null,
+      "name": "Body",
+      "parent": null,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": null,
+      "location": [
+        0.28,
+        -0.55,
+        1.23
+      ],
+      "material": null,
+      "name": "Lens",
+      "parent": "Body",
+      "rotation": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.085,
+        1.085,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.162,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          4.0,
+          1.16,
+          2.067
+        ]
+      },
+      "location": [
+        0.0,
+        0.0,
+        1.0335
+      ],
+      "material": "Paint",
+      "name": "Shell",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.079,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          4.012,
+          1.174,
+          0.177
+        ]
+      },
+      "location": [
+        0.0,
+        0.0,
+        2.023
+      ],
+      "material": "Rubber",
+      "name": "Top seam",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.107,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          4.036,
+          1.2,
+          0.68
+        ]
+      },
+      "location": [
+        0.0,
+        0.0,
+        2.3025
+      ],
+      "material": "Ivory",
+      "name": "Top plate",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.085,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          4.012,
+          1.162,
+          0.182
+        ]
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.091
+      ],
+      "material": "Graphite",
+      "name": "Base plate",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.175,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.73,
+          0.49,
+          1.816
+        ]
+      },
+      "location": [
+        -1.542,
+        -0.457,
+        1.059
+      ],
+      "material": "Rubber",
+      "name": "Hand grip",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.013,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.027,
+          0.036,
+          1.49
+        ]
+      },
+      "location": [
+        -1.73,
+        -0.703,
+        1.06
+      ],
+      "material": "Graphite",
+      "name": "Grip ridge 0",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.013,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.027,
+          0.036,
+          1.49
+        ]
+      },
+      "location": [
+        -1.683,
+        -0.703,
+        1.06
+      ],
+      "material": "Graphite",
+      "name": "Grip ridge 1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.013,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.027,
+          0.036,
+          1.49
+        ]
+      },
+      "location": [
+        -1.636,
+        -0.703,
+        1.06
+      ],
+      "material": "Graphite",
+      "name": "Grip ridge 2",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.013,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.027,
+          0.036,
+          1.49
+        ]
+      },
+      "location": [
+        -1.589,
+        -0.703,
+        1.06
+      ],
+      "material": "Graphite",
+      "name": "Grip ridge 3",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.013,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.027,
+          0.036,
+          1.49
+        ]
+      },
+      "location": [
+        -1.542,
+        -0.703,
+        1.06
+      ],
+      "material": "Graphite",
+      "name": "Grip ridge 4",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.013,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.027,
+          0.036,
+          1.49
+        ]
+      },
+      "location": [
+        -1.495,
+        -0.703,
+        1.06
+      ],
+      "material": "Graphite",
+      "name": "Grip ridge 5",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.013,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.027,
+          0.036,
+          1.49
+        ]
+      },
+      "location": [
+        -1.448,
+        -0.703,
+        1.06
+      ],
+      "material": "Graphite",
+      "name": "Grip ridge 6",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.013,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.027,
+          0.036,
+          1.49
+        ]
+      },
+      "location": [
+        -1.401,
+        -0.703,
+        1.06
+      ],
+      "material": "Graphite",
+      "name": "Grip ridge 7",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.013,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.027,
+          0.036,
+          1.49
+        ]
+      },
+      "location": [
+        -1.354,
+        -0.703,
+        1.06
+      ],
+      "material": "Graphite",
+      "name": "Grip ridge 8",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.018,
+      "geometry": {
+        "depth": 0.16,
+        "kind": "cylinder",
+        "radius": 0.114,
+        "segments": 64
+      },
+      "location": [
+        -2.037,
+        0.0,
+        1.78
+      ],
+      "material": "Chrome",
+      "name": "Strap pin -1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "torus",
+        "major_radius": 0.135,
+        "minor_radius": 0.026,
+        "segments": 64,
+        "sides": 16
+      },
+      "location": [
+        -2.108,
+        0.0,
+        1.656
+      ],
+      "material": "Graphite",
+      "name": "Strap loop -1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": true
+    },
+    {
+      "bevel": 0.018,
+      "geometry": {
+        "depth": 0.16,
+        "kind": "cylinder",
+        "radius": 0.114,
+        "segments": 64
+      },
+      "location": [
+        2.037,
+        0.0,
+        1.78
+      ],
+      "material": "Chrome",
+      "name": "Strap pin 1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "torus",
+        "major_radius": 0.135,
+        "minor_radius": 0.026,
+        "segments": 64,
+        "sides": 16
+      },
+      "location": [
+        2.108,
+        0.0,
+        1.656
+      ],
+      "material": "Graphite",
+      "name": "Strap loop 1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": true
+    },
+    {
+      "bevel": 0.029,
+      "geometry": {
+        "depth": 0.115,
+        "kind": "cylinder",
+        "radius": 1.018,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.082
+      ],
+      "material": "Chrome",
+      "name": "Bayonet",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.042,
+      "geometry": {
+        "depth": 0.58,
+        "kind": "cylinder",
+        "radius": 0.952,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.404
+      ],
+      "material": "Graphite",
+      "name": "Barrel",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.012,
+      "geometry": {
+        "depth": 0.046,
+        "kind": "cylinder",
+        "radius": 0.965,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.245
+      ],
+      "material": "Brass",
+      "name": "Brass index band",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.022,
+      "geometry": {
+        "depth": 0.29,
+        "kind": "cylinder",
+        "radius": 0.976,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.477
+      ],
+      "material": "Rubber",
+      "name": "Focus collar",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.0,
+        0.977,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 00",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.08515116066446203,
+        0.9732822200356354,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 01",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        5.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.16965426958059093,
+        0.9621571746929272,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 02",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        10.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.2528662070651628,
+        0.9437095322844197,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 03",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        15.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.33415368002917833,
+        0.9180796905078326,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 04",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        20.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.41289804172066336,
+        0.885462707934807,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 05",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        25.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.48849999999999993,
+        0.8461068194973966,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 06",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        30.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.560384178314972,
+        0.8003115472703449,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 07",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        35.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.6280034946637488,
+        0.7484254209272415,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 08",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        40.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.6908433252192568,
+        0.690843325219257,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 09",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        45.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.7484254209272415,
+        0.6280034946637489,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 10",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        50.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.8003115472703449,
+        0.5603841783149721,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 11",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        55.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.8461068194973965,
+        0.4885000000000001,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 12",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        60.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.885462707934807,
+        0.41289804172066336,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 13",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        65.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.9180796905078324,
+        0.33415368002917845,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 14",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        70.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.9437095322844197,
+        0.2528662070651628,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 15",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        75.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.9621571746929272,
+        0.16965426958059102,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 16",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        80.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.9732822200356354,
+        0.085151160664462,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 17",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        85.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.977,
+        5.98239961383482e-17,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 18",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        90.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.9732822200356354,
+        -0.0851511606644621,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 19",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        95.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.9621571746929272,
+        -0.1696542695805909,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 20",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        100.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.9437095322844197,
+        -0.2528662070651629,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 21",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        105.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.9180796905078326,
+        -0.33415368002917833,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 22",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        110.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.8854627079348071,
+        -0.41289804172066324,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 23",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        115.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.8461068194973966,
+        -0.48849999999999977,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 24",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        120.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.8003115472703448,
+        -0.5603841783149721,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 25",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        125.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.7484254209272415,
+        -0.6280034946637489,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 26",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        130.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.690843325219257,
+        -0.6908433252192568,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 27",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        135.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.628003494663749,
+        -0.7484254209272414,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 28",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        140.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.5603841783149719,
+        -0.800311547270345,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 29",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        145.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.48849999999999993,
+        -0.8461068194973966,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 30",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        150.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.4128980417206634,
+        -0.885462707934807,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 31",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        155.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.3341536800291785,
+        -0.9180796905078324,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 32",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        160.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.25286620706516305,
+        -0.9437095322844196,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 33",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        165.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.16965426958059088,
+        -0.9621571746929272,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 34",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        170.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -0.08515116066446206,
+        -0.9732822200356354,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 35",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        175.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        -1.196479922766964e-16,
+        -0.977,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 36",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        180.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.08515116066446181,
+        -0.9732822200356354,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 37",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        185.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.16965426958059107,
+        -0.9621571746929272,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 38",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        190.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.25286620706516283,
+        -0.9437095322844197,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 39",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        195.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.3341536800291783,
+        -0.9180796905078326,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 40",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        200.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.4128980417206632,
+        -0.8854627079348071,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 41",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        205.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.4885000000000001,
+        -0.8461068194973965,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 42",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        210.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.5603841783149721,
+        -0.8003115472703449,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 43",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        215.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.6280034946637488,
+        -0.7484254209272415,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 44",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        220.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.6908433252192568,
+        -0.6908433252192571,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 45",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        225.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.7484254209272414,
+        -0.628003494663749,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 46",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        230.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.8003115472703447,
+        -0.5603841783149723,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 47",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        235.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.8461068194973963,
+        -0.48850000000000043,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 48",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        240.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.8854627079348071,
+        -0.4128980417206631,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 49",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        245.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.9180796905078326,
+        -0.33415368002917817,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 50",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        250.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.9437095322844197,
+        -0.25286620706516266,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 51",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        255.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.9621571746929272,
+        -0.16965426958059093,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 52",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        260.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.9732822200356354,
+        -0.08515116066446211,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 53",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        265.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.977,
+        -1.794719884150446e-16,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 54",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        270.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.9732822200356354,
+        0.08515116066446175,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 55",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        275.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.9621571746929273,
+        0.16965426958059057,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 56",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        280.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.9437095322844198,
+        0.25286620706516233,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 57",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        285.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.9180796905078324,
+        0.3341536800291786,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 58",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        290.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.885462707934807,
+        0.4128980417206635,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 59",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        295.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.8461068194973965,
+        0.4885000000000001,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 60",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        300.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.8003115472703449,
+        0.560384178314972,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 61",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        305.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.7484254209272416,
+        0.6280034946637488,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 62",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        310.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.6908433252192571,
+        0.6908433252192567,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 63",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        315.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.6280034946637492,
+        0.7484254209272413,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 64",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        320.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.5603841783149724,
+        0.8003115472703447,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 65",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        325.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.48850000000000043,
+        0.8461068194973963,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 66",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        330.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.41289804172066313,
+        0.8854627079348071,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 67",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        335.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.3341536800291782,
+        0.9180796905078326,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 68",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        340.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.2528662070651627,
+        0.9437095322844197,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 69",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        345.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.169654269580591,
+        0.9621571746929272,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 70",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        350.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.045,
+          0.033,
+          0.236
+        ]
+      },
+      "location": [
+        0.08515116066446217,
+        0.9732822200356354,
+        0.477
+      ],
+      "material": "Graphite",
+      "name": "Focus flute 71",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        355.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.02,
+      "geometry": {
+        "depth": 0.082,
+        "kind": "cylinder",
+        "radius": 0.939,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.704
+      ],
+      "material": "Brass",
+      "name": "Front trim",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.024,
+      "geometry": {
+        "depth": 0.091,
+        "kind": "cylinder",
+        "radius": 0.893,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.74
+      ],
+      "material": "Rubber",
+      "name": "Front bezel",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.012,
+      "geometry": {
+        "depth": 0.047,
+        "kind": "cylinder",
+        "radius": 0.705,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.782
+      ],
+      "material": "Graphite",
+      "name": "Lens shade",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.012,
+      "geometry": {
+        "depth": 0.036,
+        "kind": "cylinder",
+        "radius": 0.607,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.808
+      ],
+      "material": "Glass",
+      "name": "Front glass",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.006,
+      "geometry": {
+        "depth": 0.019,
+        "kind": "cylinder",
+        "radius": 0.406,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.826
+      ],
+      "material": "Iris",
+      "name": "Iris",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.006,
+      "geometry": {
+        "depth": 0.016,
+        "kind": "cylinder",
+        "radius": 0.306,
+        "segments": 112
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.842
+      ],
+      "material": "Black",
+      "name": "Aperture",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "torus",
+        "major_radius": 0.795,
+        "minor_radius": 0.013,
+        "segments": 112,
+        "sides": 16
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.782
+      ],
+      "material": "Graphite",
+      "name": "Ring 0.795",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": true
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "torus",
+        "major_radius": 0.656,
+        "minor_radius": 0.013,
+        "segments": 112,
+        "sides": 16
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.806
+      ],
+      "material": "Rubber",
+      "name": "Ring 0.656",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": true
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "torus",
+        "major_radius": 0.57,
+        "minor_radius": 0.013,
+        "segments": 112,
+        "sides": 16
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.823
+      ],
+      "material": "Iris",
+      "name": "Ring 0.57",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": true
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "torus",
+        "major_radius": 0.426,
+        "minor_radius": 0.013,
+        "segments": 112,
+        "sides": 16
+      },
+      "location": [
+        0.0,
+        0.0,
+        0.827
+      ],
+      "material": "Black",
+      "name": "Ring 0.426",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": true
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "sphere",
+        "radius": 0.085,
+        "rings": 24,
+        "segments": 48
+      },
+      "location": [
+        -0.215,
+        0.22,
+        0.849
+      ],
+      "material": "Ivory",
+      "name": "Glint 0",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": true
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "sphere",
+        "radius": 0.032,
+        "rings": 24,
+        "segments": 48
+      },
+      "location": [
+        -0.069,
+        0.295,
+        0.849
+      ],
+      "material": "Ivory",
+      "name": "Glint 1",
+      "parent": "Lens",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": true
+    },
+    {
+      "bevel": 0.057,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.901,
+          0.115,
+          0.361
+        ]
+      },
+      "location": [
+        -1.281,
+        -0.606,
+        2.316
+      ],
+      "material": "Graphite",
+      "name": "Flash surround",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.03,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.785,
+          0.063,
+          0.259
+        ]
+      },
+      "location": [
+        -1.281,
+        -0.657,
+        2.316
+      ],
+      "material": "Ivory",
+      "name": "Diffuser",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.623,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 0",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.566,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.509,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 2",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.452,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 3",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.395,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 4",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.338,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 5",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.281,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 6",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.224,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 7",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.167,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 8",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.1099999999999999,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 9",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -1.053,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 10",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -0.996,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 11",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.009,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.022,
+          0.025,
+          0.23
+        ]
+      },
+      "location": [
+        -0.939,
+        -0.69,
+        2.316
+      ],
+      "material": "Chrome",
+      "name": "Fresnel 12",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.044,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.673,
+          0.09,
+          0.417
+        ]
+      },
+      "location": [
+        1.395,
+        -0.616,
+        2.323
+      ],
+      "material": "Rubber",
+      "name": "Finder",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.044,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.506,
+          0.09,
+          0.312
+        ]
+      },
+      "location": [
+        1.395,
+        -0.667,
+        2.323
+      ],
+      "material": "Chrome",
+      "name": "Finder rim",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.044,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.449,
+          0.09,
+          0.265
+        ]
+      },
+      "location": [
+        1.395,
+        -0.686,
+        2.323
+      ],
+      "material": "Glass",
+      "name": "Eyepiece",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.014,
+      "geometry": {
+        "depth": 0.061,
+        "kind": "cylinder",
+        "radius": 0.08,
+        "segments": 64
+      },
+      "location": [
+        0.844,
+        -0.608,
+        2.333
+      ],
+      "material": "Lamp",
+      "name": "Indicator 0",
+      "parent": "Body",
+      "rotation": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.014,
+      "geometry": {
+        "depth": 0.061,
+        "kind": "cylinder",
+        "radius": 0.045,
+        "segments": 64
+      },
+      "location": [
+        0.607,
+        -0.608,
+        2.333
+      ],
+      "material": "Rubber",
+      "name": "Indicator 1",
+      "parent": "Body",
+      "rotation": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.016,
+      "geometry": {
+        "depth": 0.071,
+        "kind": "cylinder",
+        "radius": 0.348,
+        "segments": 64
+      },
+      "location": [
+        -1.291,
+        0.0,
+        2.662
+      ],
+      "material": "Rubber",
+      "name": "Dial collar 0",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.018,
+      "geometry": {
+        "depth": 0.146,
+        "kind": "cylinder",
+        "radius": 0.309,
+        "segments": 64
+      },
+      "location": [
+        -1.291,
+        0.0,
+        2.755
+      ],
+      "material": "Chrome",
+      "name": "Dial 0",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.029,
+      "geometry": {
+        "depth": 0.079,
+        "kind": "cylinder",
+        "radius": 0.232,
+        "segments": 64
+      },
+      "location": [
+        -1.291,
+        0.0,
+        2.839
+      ],
+      "material": "Brass",
+      "name": "Dial cap 0",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.016,
+      "geometry": {
+        "depth": 0.071,
+        "kind": "cylinder",
+        "radius": 0.348,
+        "segments": 64
+      },
+      "location": [
+        1.322,
+        0.0,
+        2.662
+      ],
+      "material": "Rubber",
+      "name": "Dial collar 1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.018,
+      "geometry": {
+        "depth": 0.146,
+        "kind": "cylinder",
+        "radius": 0.309,
+        "segments": 64
+      },
+      "location": [
+        1.322,
+        0.0,
+        2.755
+      ],
+      "material": "Chrome",
+      "name": "Dial 1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.029,
+      "geometry": {
+        "depth": 0.079,
+        "kind": "cylinder",
+        "radius": 0.232,
+        "segments": 64
+      },
+      "location": [
+        1.322,
+        0.0,
+        2.839
+      ],
+      "material": "Graphite",
+      "name": "Dial cap 1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.322,
+        0.158,
+        2.88
+      ],
+      "material": "Paint",
+      "name": "Dial mark 0",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.243,
+        0.13683201379794133,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 1",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        30.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.1851679862020588,
+        0.07900000000000001,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 2",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        60.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.1640000000000001,
+        9.67470971326409e-18,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 3",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        90.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.1851679862020588,
+        -0.07899999999999996,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 4",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        120.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.243,
+        -0.13683201379794133,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 5",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        150.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.322,
+        -0.158,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 6",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        180.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.401,
+        -0.1368320137979413,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 7",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        210.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.4588320137979414,
+        -0.07900000000000007,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 8",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        240.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.48,
+        -2.902412913979227e-17,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 9",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        270.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.4588320137979414,
+        0.07900000000000001,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 10",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        300.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          0.016,
+          0.064,
+          0.007
+        ]
+      },
+      "location": [
+        1.4010000000000002,
+        0.13683201379794127,
+        2.88
+      ],
+      "material": "Ivory",
+      "name": "Dial mark 11",
+      "parent": "Body",
+      "rotation": [
+        0.0,
+        0.0,
+        330.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    },
+    {
+      "bevel": 0.0,
+      "geometry": {
+        "kind": "box",
+        "size": [
+          100.0,
+          100.0,
+          0.2
+        ]
+      },
+      "location": [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      "material": "Backdrop",
+      "name": "Table",
+      "parent": null,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smooth": false
+    }
+  ],
+  "render": {
+    "background": "#ffffff",
+    "height": 900,
+    "samples": 24,
+    "seed": 0,
+    "strength": 0.47,
+    "transparent": false,
+    "width": 1200
+  },
+  "version": "1"
+}

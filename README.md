@@ -1,0 +1,97 @@
+# Headless Blender SDK
+
+Give an AI agent a Blender scene it can **edit, render, inspect and repair**. Describe the scene in Python or JSON. Blender runs in the background and returns editable files, images and measurements.
+
+The SDK includes 14 tools for MCP and function-calling clients. You can also use it from Python or the command line with no AI service, account or API key.
+
+| Initial shot | After position, framing and exposure repair | Reviewed material and lens edits |
+| --- | --- | --- |
+| ![Underexposed camera cropped by the frame](docs/before.png) | ![Orange pocket camera on the tabletop](docs/repaired.png) | ![Forest green enamel and brass camera](docs/forest.png) |
+
+[Download the source ZIP](https://github.com/NinosTech/headless-blender-sdk/archive/refs/heads/main.zip) · [Example GLB](docs/camera.glb) · [Scene JSON](examples/forest.json) · [AI client guide](docs/agents.md)
+
+Open `docs/review.html` from the downloaded project to compare the two finished designs offline. Drag the divider, select a part in the render and see its local transform and the corresponding tool request.
+
+## Get started
+
+You'll need Python 3.11 or later. Rendering requires a Blender executable with Cycles and the glTF exporter. Tested with Blender 5.2.2 LTS. If Blender is outside your PATH, set `BLENDER_BIN` to its executable. The worker uses Blender's bundled Python. No add-on installation is needed.
+
+From a terminal with [uv](https://docs.astral.sh/uv/), run
+
+```sh
+git clone https://github.com/NinosTech/headless-blender-sdk.git
+cd headless-blender-sdk
+uv run --locked blender-sdk validate examples/minimal.json
+uv run --locked blender-sdk build examples/forest.json --out build/camera --formats blend png glb
+```
+
+Every build writes to a **new directory**. It includes a normalized `scene.json` and a `manifest.json` with evaluated mesh counts, bounds, projections, hashes and worker statistics. The Blender project embeds a snapshot of the source JSON.
+
+With pip, install from the checkout using `python -m pip install '.[mcp]'` in a virtual environment. Omit `uv run --locked` when using the installed command. Use `python -m pip install .` for the SDK without the MCP server.
+
+## Try a complete editing session
+
+```sh
+uv run --locked python examples/studio.py build/studio
+```
+
+This [scripted demonstration](examples/studio.py) starts with a poorly framed camera above a table. It grounds the model, fits the camera, measures the brightness of the product, then changes exposure and checks the rendered image again. It stages a green design, inspects the lens, promotes the exact reviewed draft, and exports a standalone GLB without the tabletop.
+
+Open `build/studio/review.html` for the comparison. The project also contains the call log, revisions, renders and exports. Use a new directory to rerun the demonstration.
+
+## Connect an agent
+
+Start a local MCP server over stdio using
+
+```sh
+uv run --locked --extra mcp blender-sdk serve --project build/my-project
+```
+
+The host chooses a project directory. An agent can read a brief, inspect named parts, try alternative drafts, render multiple views, pick surfaces by pixel, measure geometry, solve constraints and restore earlier commits. Tool arguments cannot run Python scripts or set arbitrary output paths.
+
+See the [client setup and example requests](docs/agents.md), [MCP tool schemas](tools.json) and [function definitions](functions.json). The server does not call a model itself.
+
+## Python example
+
+```python
+from blender_sdk import Align, Blender, Box, Frame, Node, Scene
+
+scene = Scene(
+    nodes=(Node(name="Block", geometry=Box(size=(2, 1, 1)), bevel=0.08),),
+    constraints=(
+        Align(name="Ground", subject="Block", axis="z", edge="min"),
+        Frame(name="Crop", subject="Block", margin=0.10, min_fill=0.70),
+    ),
+)
+
+with Blender(threads=4).session() as worker:
+    result = worker.repair(scene)
+    if not result.ok:
+        raise RuntimeError(result.reason)
+    output = worker.build(result.scene, "build/block", formats=("blend", "png"))
+    print(output.artifacts["png"])
+```
+
+Model validation and revision history work without Blender. A session keeps one background process alive and reuses unchanged meshes. `Blender().build(...)` starts a fresh process for each build. Call `repair` explicitly when you want changes to the authored model.
+
+## Scope
+
+This release builds static scenes. It supports primitives, indexed meshes, extrusion, lathe profiles, tube paths, Boolean solids, materials, lighting and cameras. It does not import arbitrary Blender projects, animate objects or sync manual edits back into the JSON. Framing checks, surface samples and brightness targets help catch specific problems. They cannot judge artistic quality.
+
+See the [model and execution reference](docs/reference.md) and [JSON Schema](scene.schema.json).
+
+## Development
+
+```sh
+uv sync --locked --extra mcp
+uv run --locked --extra mcp pytest -q
+uv run --locked --extra mcp ruff check src tests examples
+uv run --locked --extra mcp mypy src
+uv build
+```
+
+Without Blender the integration tests skip. The MCP test also needs the optional MCP dependency. See [development notes](docs/reference.md#development) for the test coverage and areas open for contributions.
+
+## License
+
+[MIT](LICENSE) © 2026 NinosTech. Blender is installed separately.

@@ -1,0 +1,13 @@
+{
+  "version": "1",
+  "materials": [{"name": "Clay", "color": "#e95935"}],
+  "nodes": [
+    {
+      "name": "Block",
+      "geometry": {"kind": "box", "size": [2, 2, 2]},
+      "bevel": 0.16,
+      "material": "Clay"
+    }
+  ],
+  "lights": [{"name": "Softbox", "location": [-3, -4, 6], "power": 800}]
+}

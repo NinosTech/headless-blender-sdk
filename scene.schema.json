@@ -1,0 +1,1511 @@
+{
+  "$defs": {
+    "Align": {
+      "additionalProperties": false,
+      "description": "Put subject.edge at target.target_edge + offset along a world axis. Omit target to use world zero.",
+      "properties": {
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "subject": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Subject",
+          "type": "string"
+        },
+        "kind": {
+          "const": "align",
+          "default": "align",
+          "title": "Kind",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            "x",
+            "y",
+            "z"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "edge": {
+          "default": "center",
+          "enum": [
+            "min",
+            "center",
+            "max",
+            "origin"
+          ],
+          "title": "Edge",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "target_edge": {
+          "default": "center",
+          "enum": [
+            "min",
+            "center",
+            "max",
+            "origin"
+          ],
+          "title": "Target Edge",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
+          "title": "Offset",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "subject",
+        "axis",
+        "kind"
+      ],
+      "title": "Align",
+      "type": "object"
+    },
+    "Boolean": {
+      "additionalProperties": false,
+      "description": "A solid operand positioned relative to the base before node transforms.",
+      "properties": {
+        "operation": {
+          "enum": [
+            "difference",
+            "union",
+            "intersect"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "geometry": {
+          "discriminator": {
+            "mapping": {
+              "box": "#/$defs/Box",
+              "cylinder": "#/$defs/Cylinder",
+              "extrusion": "#/$defs/Extrusion",
+              "lathe": "#/$defs/Lathe",
+              "mesh": "#/$defs/Mesh",
+              "sphere": "#/$defs/Sphere",
+              "torus": "#/$defs/Torus",
+              "tube": "#/$defs/Tube"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Box"
+            },
+            {
+              "$ref": "#/$defs/Sphere"
+            },
+            {
+              "$ref": "#/$defs/Cylinder"
+            },
+            {
+              "$ref": "#/$defs/Torus"
+            },
+            {
+              "$ref": "#/$defs/Mesh"
+            },
+            {
+              "$ref": "#/$defs/Lathe"
+            },
+            {
+              "$ref": "#/$defs/Extrusion"
+            },
+            {
+              "$ref": "#/$defs/Tube"
+            }
+          ],
+          "title": "Geometry"
+        },
+        "location": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Location",
+          "type": "array"
+        },
+        "rotation": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Rotation",
+          "type": "array"
+        },
+        "scale": {
+          "default": [
+            1,
+            1,
+            1
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Scale",
+          "type": "array"
+        }
+      },
+      "required": [
+        "operation",
+        "geometry"
+      ],
+      "title": "Boolean",
+      "type": "object"
+    },
+    "Box": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "box",
+          "default": "box",
+          "title": "Kind",
+          "type": "string"
+        },
+        "size": {
+          "default": [
+            1,
+            1,
+            1
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Size",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Box",
+      "type": "object"
+    },
+    "CSG": {
+      "additionalProperties": false,
+      "description": "Apply ordered solid operations in local space, then bake the result as one mesh.",
+      "properties": {
+        "kind": {
+          "const": "csg",
+          "default": "csg",
+          "title": "Kind",
+          "type": "string"
+        },
+        "base": {
+          "discriminator": {
+            "mapping": {
+              "box": "#/$defs/Box",
+              "cylinder": "#/$defs/Cylinder",
+              "extrusion": "#/$defs/Extrusion",
+              "lathe": "#/$defs/Lathe",
+              "mesh": "#/$defs/Mesh",
+              "sphere": "#/$defs/Sphere",
+              "torus": "#/$defs/Torus",
+              "tube": "#/$defs/Tube"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Box"
+            },
+            {
+              "$ref": "#/$defs/Sphere"
+            },
+            {
+              "$ref": "#/$defs/Cylinder"
+            },
+            {
+              "$ref": "#/$defs/Torus"
+            },
+            {
+              "$ref": "#/$defs/Mesh"
+            },
+            {
+              "$ref": "#/$defs/Lathe"
+            },
+            {
+              "$ref": "#/$defs/Extrusion"
+            },
+            {
+              "$ref": "#/$defs/Tube"
+            }
+          ],
+          "title": "Base"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Boolean"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "base",
+        "steps",
+        "kind"
+      ],
+      "title": "CSG",
+      "type": "object"
+    },
+    "Camera": {
+      "additionalProperties": false,
+      "properties": {
+        "location": {
+          "default": [
+            4,
+            -6,
+            4
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Location",
+          "type": "array"
+        },
+        "target": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Target",
+          "type": "array"
+        },
+        "name": {
+          "default": "Camera",
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "lens_mm": {
+          "default": 50,
+          "maximum": 5000,
+          "minimum": 1,
+          "title": "Lens Mm",
+          "type": "number"
+        },
+        "ortho_scale": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ortho Scale"
+        },
+        "clip_start": {
+          "default": 0.1,
+          "maximum": 1000000.0,
+          "minimum": 1e-06,
+          "title": "Clip Start",
+          "type": "number"
+        },
+        "clip_end": {
+          "default": 100,
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Clip End",
+          "type": "number"
+        }
+      },
+      "title": "Camera",
+      "type": "object"
+    },
+    "Clearance": {
+      "additionalProperties": false,
+      "description": "Keep the subject at least gap away on the designated side of the target.",
+      "properties": {
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "subject": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Subject",
+          "type": "string"
+        },
+        "kind": {
+          "const": "clearance",
+          "default": "clearance",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Target",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            "x",
+            "y",
+            "z"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "side": {
+          "default": "positive",
+          "enum": [
+            "positive",
+            "negative"
+          ],
+          "title": "Side",
+          "type": "string"
+        },
+        "gap": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": 0,
+          "title": "Gap",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "subject",
+        "target",
+        "axis",
+        "kind"
+      ],
+      "title": "Clearance",
+      "type": "object"
+    },
+    "Cylinder": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "cylinder",
+          "default": "cylinder",
+          "title": "Kind",
+          "type": "string"
+        },
+        "radius": {
+          "default": 0.5,
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Radius",
+          "type": "number"
+        },
+        "depth": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Depth",
+          "type": "number"
+        },
+        "segments": {
+          "default": 64,
+          "maximum": 512,
+          "minimum": 3,
+          "title": "Segments",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Cylinder",
+      "type": "object"
+    },
+    "Extrusion": {
+      "additionalProperties": false,
+      "description": "Extrude a simple XY outline along local Z, centered at z=0. Omit the closing point.",
+      "properties": {
+        "kind": {
+          "const": "extrusion",
+          "default": "extrusion",
+          "title": "Kind",
+          "type": "string"
+        },
+        "outline": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 512,
+          "minItems": 3,
+          "title": "Outline",
+          "type": "array"
+        },
+        "depth": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Depth",
+          "type": "number"
+        }
+      },
+      "required": [
+        "outline",
+        "depth",
+        "kind"
+      ],
+      "title": "Extrusion",
+      "type": "object"
+    },
+    "Frame": {
+      "additionalProperties": false,
+      "description": "Keep a subject and its descendants in view. Margin is a fraction per side.",
+      "properties": {
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "subject": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Subject",
+          "type": "string"
+        },
+        "kind": {
+          "const": "frame",
+          "default": "frame",
+          "title": "Kind",
+          "type": "string"
+        },
+        "margin": {
+          "default": 0.08,
+          "exclusiveMaximum": 0.5,
+          "minimum": 0,
+          "title": "Margin",
+          "type": "number"
+        },
+        "min_fill": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Min Fill",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "subject",
+        "kind"
+      ],
+      "title": "Frame",
+      "type": "object"
+    },
+    "Inside": {
+      "additionalProperties": false,
+      "description": "Keep the subject inside the target's world bounds on selected axes.",
+      "properties": {
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "subject": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Subject",
+          "type": "string"
+        },
+        "kind": {
+          "const": "inside",
+          "default": "inside",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Target",
+          "type": "string"
+        },
+        "axes": {
+          "default": [
+            "x",
+            "y",
+            "z"
+          ],
+          "items": {
+            "enum": [
+              "x",
+              "y",
+              "z"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Axes",
+          "type": "array"
+        },
+        "margin": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": 0,
+          "title": "Margin",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "subject",
+        "target",
+        "kind"
+      ],
+      "title": "Inside",
+      "type": "object"
+    },
+    "Lathe": {
+      "additionalProperties": false,
+      "description": "Revolve an open (radius, z) profile around Z and close both ends at the axis.",
+      "properties": {
+        "kind": {
+          "const": "lathe",
+          "default": "lathe",
+          "title": "Kind",
+          "type": "string"
+        },
+        "profile": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 512,
+          "minItems": 2,
+          "title": "Profile",
+          "type": "array"
+        },
+        "segments": {
+          "default": 64,
+          "maximum": 512,
+          "minimum": 3,
+          "title": "Segments",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "profile",
+        "kind"
+      ],
+      "title": "Lathe",
+      "type": "object"
+    },
+    "Light": {
+      "additionalProperties": false,
+      "properties": {
+        "location": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Location",
+          "type": "array"
+        },
+        "target": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Target",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "default": "area",
+          "enum": [
+            "area",
+            "point",
+            "sun"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "power": {
+          "default": 500,
+          "maximum": 1000000000.0,
+          "minimum": 0,
+          "title": "Power",
+          "type": "number"
+        },
+        "color": {
+          "default": "#ffffff",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "size": {
+          "default": 3,
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Size",
+          "type": "number"
+        }
+      },
+      "required": [
+        "location",
+        "name"
+      ],
+      "title": "Light",
+      "type": "object"
+    },
+    "Material": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "color": {
+          "default": "#bfc5d0",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Color",
+          "type": "string"
+        },
+        "roughness": {
+          "default": 0.4,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Roughness",
+          "type": "number"
+        },
+        "metallic": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Metallic",
+          "type": "number"
+        },
+        "emission": {
+          "default": 0,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Emission",
+          "type": "number"
+        },
+        "transmission": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Transmission",
+          "type": "number"
+        },
+        "coat": {
+          "default": 0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Coat",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Material",
+      "type": "object"
+    },
+    "Mesh": {
+      "additionalProperties": false,
+      "description": "Indexed polygons with counterclockwise winding when seen from outside.",
+      "properties": {
+        "kind": {
+          "const": "mesh",
+          "default": "mesh",
+          "title": "Kind",
+          "type": "string"
+        },
+        "vertices": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Vertices",
+          "type": "array"
+        },
+        "faces": {
+          "items": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "minItems": 3,
+            "type": "array"
+          },
+          "minItems": 1,
+          "title": "Faces",
+          "type": "array"
+        }
+      },
+      "required": [
+        "vertices",
+        "faces",
+        "kind"
+      ],
+      "title": "Mesh",
+      "type": "object"
+    },
+    "Node": {
+      "additionalProperties": false,
+      "description": "Local transform in meters, XYZ Euler degrees and unitless scale. Omit geometry for a group.",
+      "properties": {
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "box": "#/$defs/Box",
+                  "csg": "#/$defs/CSG",
+                  "cylinder": "#/$defs/Cylinder",
+                  "extrusion": "#/$defs/Extrusion",
+                  "lathe": "#/$defs/Lathe",
+                  "mesh": "#/$defs/Mesh",
+                  "sphere": "#/$defs/Sphere",
+                  "torus": "#/$defs/Torus",
+                  "tube": "#/$defs/Tube"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Box"
+                },
+                {
+                  "$ref": "#/$defs/Sphere"
+                },
+                {
+                  "$ref": "#/$defs/Cylinder"
+                },
+                {
+                  "$ref": "#/$defs/Torus"
+                },
+                {
+                  "$ref": "#/$defs/Mesh"
+                },
+                {
+                  "$ref": "#/$defs/Lathe"
+                },
+                {
+                  "$ref": "#/$defs/Extrusion"
+                },
+                {
+                  "$ref": "#/$defs/Tube"
+                },
+                {
+                  "$ref": "#/$defs/CSG"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geometry"
+        },
+        "tags": {
+          "default": [],
+          "items": {
+            "maxLength": 63,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Tags",
+          "type": "array"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent"
+        },
+        "location": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Location",
+          "type": "array"
+        },
+        "rotation": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Rotation",
+          "type": "array"
+        },
+        "scale": {
+          "default": [
+            1,
+            1,
+            1
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Scale",
+          "type": "array"
+        },
+        "material": {
+          "anyOf": [
+            {
+              "maxLength": 63,
+              "minLength": 1,
+              "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Material"
+        },
+        "bevel": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": 0,
+          "title": "Bevel",
+          "type": "number"
+        },
+        "smooth": {
+          "default": false,
+          "title": "Smooth",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "Render": {
+      "additionalProperties": false,
+      "properties": {
+        "exposure": {
+          "default": 0,
+          "maximum": 16,
+          "minimum": -16,
+          "title": "Exposure",
+          "type": "number"
+        },
+        "width": {
+          "default": 640,
+          "maximum": 16384,
+          "minimum": 4,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "default": 480,
+          "maximum": 16384,
+          "minimum": 4,
+          "title": "Height",
+          "type": "integer"
+        },
+        "samples": {
+          "default": 32,
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Samples",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "transparent": {
+          "default": false,
+          "title": "Transparent",
+          "type": "boolean"
+        },
+        "background": {
+          "default": "#ffffff",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "title": "Background",
+          "type": "string"
+        },
+        "strength": {
+          "default": 0.35,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Strength",
+          "type": "number"
+        }
+      },
+      "title": "Render",
+      "type": "object"
+    },
+    "Sphere": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "sphere",
+          "default": "sphere",
+          "title": "Kind",
+          "type": "string"
+        },
+        "radius": {
+          "default": 0.5,
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Radius",
+          "type": "number"
+        },
+        "segments": {
+          "default": 48,
+          "maximum": 512,
+          "minimum": 3,
+          "title": "Segments",
+          "type": "integer"
+        },
+        "rings": {
+          "default": 24,
+          "maximum": 512,
+          "minimum": 3,
+          "title": "Rings",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Sphere",
+      "type": "object"
+    },
+    "Torus": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "torus",
+          "default": "torus",
+          "title": "Kind",
+          "type": "string"
+        },
+        "major_radius": {
+          "default": 0.5,
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Major Radius",
+          "type": "number"
+        },
+        "minor_radius": {
+          "default": 0.1,
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Minor Radius",
+          "type": "number"
+        },
+        "segments": {
+          "default": 64,
+          "maximum": 512,
+          "minimum": 3,
+          "title": "Segments",
+          "type": "integer"
+        },
+        "sides": {
+          "default": 16,
+          "maximum": 512,
+          "minimum": 3,
+          "title": "Sides",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Torus",
+      "type": "object"
+    },
+    "Tube": {
+      "additionalProperties": false,
+      "description": "Sweep a round section along an open 3D path, with flat end caps.",
+      "properties": {
+        "kind": {
+          "const": "tube",
+          "default": "tube",
+          "title": "Kind",
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 2048,
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        },
+        "radius": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000000.0,
+          "title": "Radius",
+          "type": "number"
+        },
+        "sides": {
+          "default": 16,
+          "maximum": 128,
+          "minimum": 3,
+          "title": "Sides",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "points",
+        "radius",
+        "kind"
+      ],
+      "title": "Tube",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1",
+      "default": "1",
+      "title": "Version",
+      "type": "string"
+    },
+    "name": {
+      "default": "Scene",
+      "maxLength": 63,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+      "title": "Name",
+      "type": "string"
+    },
+    "brief": {
+      "default": "",
+      "maxLength": 8192,
+      "title": "Brief",
+      "type": "string"
+    },
+    "constraints": {
+      "default": [],
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "align": "#/$defs/Align",
+            "clearance": "#/$defs/Clearance",
+            "frame": "#/$defs/Frame",
+            "inside": "#/$defs/Inside"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Align"
+          },
+          {
+            "$ref": "#/$defs/Inside"
+          },
+          {
+            "$ref": "#/$defs/Clearance"
+          },
+          {
+            "$ref": "#/$defs/Frame"
+          }
+        ]
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "minItems": 1,
+      "title": "Nodes",
+      "type": "array"
+    },
+    "materials": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Material"
+      },
+      "title": "Materials",
+      "type": "array"
+    },
+    "lights": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Light"
+      },
+      "title": "Lights",
+      "type": "array"
+    },
+    "camera": {
+      "$ref": "#/$defs/Camera",
+      "default": {
+        "location": [
+          4.0,
+          -6.0,
+          4.0
+        ],
+        "target": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "name": "Camera",
+        "lens_mm": 50.0,
+        "ortho_scale": null
+      }
+    },
+    "render": {
+      "$ref": "#/$defs/Render",
+      "default": {
+        "width": 640,
+        "height": 480,
+        "samples": 32,
+        "seed": 0,
+        "transparent": false,
+        "background": "#ffffff",
+        "strength": 0.35
+      }
+    }
+  },
+  "required": [
+    "nodes"
+  ],
+  "title": "Scene",
+  "type": "object"
+}

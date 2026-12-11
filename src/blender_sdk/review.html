@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Scene review</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#131516;--panel:#1e2022;--faint:#393c3e;--text:#f3f3ef;--muted:#b3b7b9;--mint:#abe8ce;font:15px/1.5 system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text)}
+main{max-width:1410px;width:clamp(min(94%,1020px),calc((100svh - 252px)*var(--ratio,1.33) + 330px),94%);margin:2.6vh auto}
+header,.row,.modes,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:22px}
+.kicker{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}
+h1{font-size:clamp(22px,3vw,34px);font-weight:560;letter-spacing:-.035em;margin:4px 0 0;overflow-wrap:anywhere}
+.metrics{text-align:right;color:var(--muted);font-size:13px}
+.metrics strong{display:block;font:500 22px/1.2 ui-monospace,monospace;color:var(--text)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:22px}
+aside{background:var(--panel);border:1px solid #303234;border-radius:13px;padding:22px;min-width:0}
+#viewer{position:relative;border-radius:11px;overflow:hidden;cursor:crosshair;isolation:isolate;background:repeating-conic-gradient(#262729 0 25%, #2c2d2f 0 50%) 50%/22px 22px}
+#viewer img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+#line{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 4px #0006;cursor:ew-resize;touch-action:none}
+#line:before{content:"";position:absolute;inset:0 -10px}
+#line:after{content:"‹ ›";position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);font:600 15px/32px system-ui;text-align:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#1d2123;box-shadow:0 2px 6px #0002}
+[hidden]{display:none!important}
+button,select{font:inherit;font-size:13px;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:6px;padding:7px 12px}
+button:hover{color:white;background:#3a3e40}
+button[aria-pressed=true]{color:#18241e;background:var(--mint);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.modes{gap:3px;padding:3px;background:var(--panel);border-radius:9px;flex-wrap:wrap}
+.row{margin-bottom:14px;flex-wrap:wrap;font-size:13px}
+label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+input{accent-color:var(--mint);cursor:pointer}
+.legend{margin:12px 0;gap:16px;font-size:12px;color:var(--muted);font-family:ui-monospace,monospace}
+.legend input{width:100%;min-width:10px;flex:1}
+select{display:block;width:100%;background:#141719;border-color:var(--faint);padding:10px;color:var(--text);margin:18px 0 10px}
+h2{margin:3px 0 8px;font-size:22px;line-height:1.3;font-weight:550;letter-spacing:-.02em;overflow-wrap:anywhere}
+p{font-size:13px;color:var(--muted);margin:8px 0}
+dl{margin:18px 0 22px;font-size:13px}
+dl div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--faint);gap:8px;padding:10px 0}
+dt{color:var(--muted)}
+dd{margin:0;text-align:right;overflow-wrap:anywhere;font-size:12px;font-family:ui-monospace,monospace}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #fff2}
+textarea{background:#141719;border:1px solid var(--faint);border-radius:6px;font:12px/1.5 ui-monospace,monospace;resize:vertical;width:100%;height:176px;padding:10px;color:#ceebdf;margin-top:8px}
+
+@media(max-width:840px){main{margin:19px auto}.layout{grid-template-columns:minmax(0,1fr);gap:12px}aside{padding:16px}.metrics strong{font-size:16px}.metrics{font-size:11px}header{margin-bottom:16px}.modes{gap:0}button{padding:7px 9px}#viewer{max-height:none}}
+</style></head><body>
+<main>
+<header><div><div class="kicker">Blender SDK &nbsp; / &nbsp; Scene review</div><h1 id="title"></h1></div><div class="metrics"><strong id="percent"></strong>of pixels changed</div></header>
+<div class="layout"><section>
+<div class="row">
+<div class="modes" role="group" aria-label="Comparison mode">
+<button data-mode="0">Before</button><button data-mode="2" aria-pressed="true">Split</button><button data-mode="1">After</button><button data-mode="3">Difference</button>
+</div>
+<label><input type="checkbox" id="mask">Part colors</label>
+</div>
+<div id="viewer"><img id="after" alt="After"><img id="before" alt="Before"><div id="line"></div></div>
+<div class="legend"><span id="l"></span><input aria-label="Split position" type="range" id="range" min="0" max="100" value="50"><span id="r"></span></div>
+<p id="hint"></p>
+</section>
+<aside>
+<div class="kicker" id="version"></div>
+<h2>Object inspector</h2>
+<p>Select a visible part in the render or choose one from the list.</p>
+<select id="parts" aria-label="Visible part"></select>
+<dl id="properties"></dl>
+<div class="kicker">Tool request</div>
+<textarea id="request" aria-label="Scene inspection request" readonly spellcheck="false"></textarea>
+<p>Part colors show sampled surface hits. Small or hidden parts can be absent.</p>
+</aside></div></main>
+<script type="application/json" id="data">/*PAYLOAD*/</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("data").textContent),layers=data.layers;
+const format=n=>typeof n==="number"?"Rev "+n:"Draft "+n.slice(2,9);
+const show=(id,text)=>$(id).textContent=text;
+show("title",layers[1].name);document.title=layers[1].name+" · Scene review";
+show("percent",(data.changed*100).toFixed(1)+"%");
+show("l",format(layers[0].revision));show("r",format(layers[1].revision));
+document.documentElement.style.setProperty("--ratio",data.size[0]/data.size[1]);
+$("viewer").style.aspectRatio=data.size.join(" / ");
+let mode=2,selected=1,ready=false;
+const maps=layers.map(layer=>{
+  const canvas=document.createElement("canvas");[canvas.width,canvas.height]=data.size;
+  return canvas.getContext("2d",{willReadFrequently:true});
+});
+function divider(){
+ const pos=$("range").value+"%";
+ $("line").style.left="calc("+pos+" - 1px)";
+ $("before").style.clipPath=mode===2?"inset(0 calc(100% - "+pos+") 0 0)":"none";
+}
+function display(){
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.mode===mode)));
+ $("mask").disabled=mode===3;
+ let source=$("mask").checked?"mask":"image";
+ $("after").src=mode===3?data.difference:layers[1][source];$("before").src=layers[0][source];
+ $("before").hidden=mode!==0&&mode!==2;
+ $("line").hidden=mode!==2;$("range").disabled=mode!==2;
+ show("hint",mode===3?"Brightness shows the largest change in any RGBA channel, amplified 3×. The count uses a threshold of 16 out of 255.":"Drag the divider in Split mode. Select a part to see its local coordinates and inspection request.");
+ divider();
+}
+function inspect(index,name){
+ selected=index;
+ const layer=layers[index],sel=$("parts");
+ show("version",format(layer.revision)+"   /   "+layer.nodes.length+" parts sampled");
+ sel.replaceChildren();
+ layer.nodes.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(n=>sel.add(new Option(n.name,n.name)));
+ let node=layer.nodes.find(n=>n.name===name)||layer.nodes.slice().sort((a,b)=>Number(!!b.parent)-Number(!!a.parent)||b.coverage-a.coverage)[0];
+ const dl=$("properties");dl.replaceChildren();
+ if(!node){sel.add(new Option("No hits",""));$("request").value="";return;}
+ sel.value=node.name;
+ const xyz=v=>v.map(x=>+x.toFixed(3)).join("  ");
+ for(const [key,value] of [["Geometry",node.kind],["Parent",node.parent||"World"],["Material",node.material||"Default"],["Location · m",xyz(node.location)],["Rotation · °",xyz(node.rotation)],["Scale",xyz(node.scale)],["Image share",(node.coverage*100).toFixed(2)+"%"]]){
+  const row=document.createElement("div"),label=document.createElement("dt"),val=document.createElement("dd");
+  label.textContent=key;val.textContent=value;
+  if(key==="Material"&&node.paint){const chip=document.createElement("span");chip.className="swatch";chip.style.background=node.paint;val.prepend(chip)}
+  row.append(label,val);dl.append(row);
+ }
+ $("request").value=JSON.stringify({name:"scene_inspect",arguments:{revision:layer.revision,collection:"nodes",names:[node.name],detail:true}},null,2);
+}
+$("parts").onchange=()=>inspect(selected,$("parts").value);
+$("request").onclick=()=> $("request").select();
+$("range").oninput=divider;$("mask").onchange=display;
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{
+ mode=+b.dataset.mode;display();
+ if(mode<2)inspect(mode,$("parts").value);
+});
+const ratio=e=>{const r=$("viewer").getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+const line=$("line");
+line.onpointerdown=e=>line.setPointerCapture(e.pointerId);
+line.onpointermove=e=>{if(line.hasPointerCapture(e.pointerId)){$("range").value=Math.round(100*ratio(e)[0]);divider()}};
+$("viewer").onclick=e=>{
+ if(!ready||e.target===line||mode===3)return;
+ const [x,y]=ratio(e),side=mode===2?+(x*100>=$("range").value):mode;
+ const rgb=maps[side].getImageData(Math.floor(x*data.size[0]),Math.floor(y*data.size[1]),1,1).data;
+ const hex="#"+Array.from(rgb.slice(0,3),n=>n.toString(16).padStart(2,"0")).join("");
+ const item=layers[side].nodes.find(n=>n.color===hex);
+ if(item)inspect(side,item.name);
+};
+Promise.all(layers.map(async(layer,index)=>{
+ const img=new Image();img.src=layer.mask;await img.decode();maps[index].drawImage(img,0,0);
+})).then(()=>{ready=true});
+display();inspect(1);
+</script></body></html>
