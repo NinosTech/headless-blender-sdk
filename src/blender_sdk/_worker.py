@@ -10,6 +10,8 @@ import bpy
 # Blender runs --python as a file rather than importing the installed SDK.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _blender.scene import Runtime
+from _blender.support import measure_supports
+from _blender.visibility import find_view, visibility
 from _blender.vision import measure, surface_pairs, vision
 
 
@@ -57,8 +59,16 @@ def execute(runtime, folder, action, formats=(), options=None):
     report = {"blender_version": bpy.app.version_string, "sync": stats}
     if action == "vision":
         report.update(vision(runtime, spec, options, folder))
+    elif action == "find_view":
+        report["search"] = find_view(runtime, spec)
     elif action in ("build", "measure"):
         report.update(measure(runtime, spec, quality=action == "measure"))
+        supports = [r for r in spec.get("constraints", []) if r["kind"] == "support"]
+        if supports:
+            report["supports"] = measure_supports(runtime, supports)
+        if "frame" in report and any(r.get("min_visible") for r in spec["constraints"]):
+            frame = report["frame"]
+            frame["visibility"] = visibility(runtime, set(frame["subjects"]))
         if options and options.get("pairs"):
             report["pairs"] = surface_pairs(runtime, report, options["pairs"])
         if action == "build":

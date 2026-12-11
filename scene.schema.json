@@ -643,6 +643,22 @@
           "minimum": 0,
           "title": "Min Fill",
           "type": "number"
+        },
+        "min_visible": {
+          "default": 0,
+          "description": "Minimum sampled fraction of the isolated silhouette visible in the scene. Zero disables this check.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Min Visible",
+          "type": "number"
+        },
+        "max_orbit": {
+          "default": 0,
+          "description": "Maximum view direction change in degrees per repair. Requires min_visible. Zero keeps the angle fixed.",
+          "maximum": 180,
+          "minimum": 0,
+          "title": "Max Orbit",
+          "type": "number"
         }
       },
       "required": [
@@ -1291,6 +1307,54 @@
       "title": "Sphere",
       "type": "object"
     },
+    "Support": {
+      "additionalProperties": false,
+      "description": "Set the vertical gap above a target using the shared XY footprint of both subtrees.",
+      "properties": {
+        "name": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "subject": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Subject",
+          "type": "string"
+        },
+        "kind": {
+          "const": "support",
+          "default": "support",
+          "title": "Kind",
+          "type": "string"
+        },
+        "target": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Target",
+          "type": "string"
+        },
+        "gap": {
+          "default": 0,
+          "maximum": 1000000.0,
+          "minimum": 0,
+          "title": "Gap",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "subject",
+        "target",
+        "kind"
+      ],
+      "title": "Support",
+      "type": "object"
+    },
     "Torus": {
       "additionalProperties": false,
       "properties": {
@@ -1426,7 +1490,8 @@
             "align": "#/$defs/Align",
             "clearance": "#/$defs/Clearance",
             "frame": "#/$defs/Frame",
-            "inside": "#/$defs/Inside"
+            "inside": "#/$defs/Inside",
+            "support": "#/$defs/Support"
           },
           "propertyName": "kind"
         },
@@ -1439,6 +1504,9 @@
           },
           {
             "$ref": "#/$defs/Clearance"
+          },
+          {
+            "$ref": "#/$defs/Support"
           },
           {
             "$ref": "#/$defs/Frame"

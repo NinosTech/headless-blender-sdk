@@ -84,9 +84,22 @@ project.restore(initial.number, base=saved.number)
 | `align` | Match a subject edge to a target edge plus an offset along one axis. Omit the target for world zero. Edges include min, center, max and origin. |
 | `inside` | Keep the subject's bounds within target bounds on selected axes with an optional margin. |
 | `clearance` | Maintain a minimum gap on one side of a target along a chosen axis. |
+| `support` | Place the subject above the target at the specified vertical `gap` (default zero) over their shared XY footprint. Both include all descendants. |
 | `frame` | Keep one subject and descendants in frame with a margin per side and optional minimum fill. Group multiple parts under a common parent. |
 
 A declared frame also triggers a visibility sample during repair. Pass `exposure=ExposureGoal(subject="Body", median=130)` for an optional render-and-adjust loop. This targets median display luminance from 0 to 255. It cannot create missing light or move an occluder. If checks conflict or fail to converge, the result contains the input scene, a reason and a diagnostic trace. On success, `result.edits` replays the corrections.
+
+### Contact on uneven surfaces
+
+`Support(name="Seat", subject="Part", target="Rail", gap=0.002)` asks for 2 mm of vertical clearance. The worker clips pairs of evaluated triangles in XY and compares interpolated heights at the vertices of the shared polygon. The report gives the limiting mesh pair, XY point, heights and signed gap. Negative means the subject must move up to clear the target. Horizontal constraints settle before solving contact. The worker checks the result again after movement.
+
+This models first contact from above. It does not simulate stability, tilt a part, test the path of motion or prevent collisions with unrelated objects. Disjoint footprints, edge-only support, overlapping subtrees and missing geometry fail the check. Vertical faces have no support area. Slivers and very large coordinates can be sensitive to precision. Each measurement budgets 500,000 evaluated triangles, 20 million projected triangle pairs and 100,000 polygon clips across the rules. A rule can use up to 4,096 mesh pairs. Exceeding a limit produces an unmet constraint.
+
+### Visibility and angle limits
+
+Set `Frame.min_visible` from 0 to 1. The default zero keeps the original projection check. A positive value also compares the visible first-hit count with the count that would hit the subject in isolation, at the same pose. The report includes the sampled fraction, counts and up to eight main blockers. A 128 × 128 grid requires at least 16 subject hits in isolation. This measures the whole subtree. A small detail may still be hidden. Transparent surfaces count as opaque and very thin features may be missed.
+
+With positive `min_visible`, `max_orbit` permits a view direction change of up to 180 degrees per repair. Zero keeps the angle fixed while still allowing fitting. The search tries the authored direction first, then samples wider angles on a 24 × 24 grid. It rechecks promising views at full grid resolution and tries smaller turns before returning a candidate. It preserves the lens and projection type. It can change distance, aim point, orthographic scale and clipping planes. The search is bounded and can miss feasible angles. Failure leaves the source untouched. `session.check` and guarded tool exports test the current view without searching.
 
 ### Visual feedback
 
@@ -131,4 +144,4 @@ blender-sdk tools > tools.json
 blender-sdk tools --format functions > functions.json
 ```
 
-Useful next projects include animation tracks, reusable asset libraries and geometry-aware camera placement around occluders. Include a small reproducing scene and a test when contributing a change.
+Useful next projects include animation tracks and reusable asset libraries. Include a small reproducing scene and a test when contributing a change.

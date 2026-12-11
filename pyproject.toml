@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "headless-blender-sdk"
-version = "0.2.0"
+version = "0.3.0"
 description = "Define typed scenes outside Blender and compile them in background workers"
 readme = "README.md"
 license = "MIT"

@@ -68,6 +68,7 @@ def repair(
     trace: list[Record] = []
     seen: set[str] = set()
     bracket = [-16.0, 16.0]
+    searched = False
     preview: Preview | None = None
 
     def failed(message: str) -> Repair:
@@ -89,6 +90,22 @@ def repair(
             edits = layout.propose()
         except ValueError as exc:
             return failed(str(exc))
+        if frame and frame.min_visible and edits and edits[0].get("field") == "camera":
+            # Search once, after placement settles. Repeated iterations must never
+            # accumulate rotations beyond the caller's original angular budget.
+            if searched:
+                return failed("camera candidate failed remeasurement")
+            if attempt == max_steps:
+                return failed(f"correction did not converge in {max_steps} steps")
+            search = session._find_view(current)
+            searched = True
+            step["search"] = search
+            if search["camera"] is None:
+                return failed(
+                    f"No sampled view of {frame.subject!r} reached {frame.min_visible:.1%} "
+                    f"visibility within {frame.max_orbit:g} degrees"
+                )
+            edits[0]["changes"] = search["camera"]
         if not edits and any(not c["satisfied"] for c in layout.checks):
             return failed("solver made no progress")
         if not edits:

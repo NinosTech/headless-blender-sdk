@@ -39,6 +39,22 @@ This [scripted demonstration](examples/studio.py) starts with a poorly framed ca
 
 Open `build/studio/review.html` for the comparison. The project also contains the call log, revisions, renders and exports. Use a new directory to rerun the demonstration.
 
+## Repair contact and blocked views
+
+| Foreground vase | After a camera-only repair |
+| --- | --- |
+| ![A vase covers the lens of a green camera](docs/unblock-before.png) | ![A higher angle reveals the whole camera](docs/unblock-after.png) |
+
+In this [example](examples/unblock.py), the vase hides 21% of the subject's sampled silhouette. The solver finds a view 23° from the original direction with all sampled points visible. It changes only the shooting camera and leaves the result as a draft.
+
+```sh
+uv run --locked python examples/unblock.py build/unblock
+```
+
+Use `Frame(min_visible=0.95, max_orbit=35, name="Shot", subject="Product")` to allow a change of up to 35° when fitting the shot. Use `Support(name="Rest", subject="Product", target="Shelf")` to set a vertical contact height from the actual overlapping surfaces, including on a slope. Both rules work with the existing repair, review and export tools.
+
+See the [measurement limits](docs/reference.md#measure-and-repair) and [reproducible comparisons](benchmarks/README.md) for the tested cases and tradeoffs.
+
 ## Connect an agent
 
 Start a local MCP server over stdio using
@@ -85,7 +101,7 @@ See the [model and execution reference](docs/reference.md) and [JSON Schema](sce
 ```sh
 uv sync --locked --extra mcp
 uv run --locked --extra mcp pytest -q
-uv run --locked --extra mcp ruff check src tests examples
+uv run --locked --extra mcp ruff check src tests examples benchmarks
 uv run --locked --extra mcp mypy src
 uv build
 ```

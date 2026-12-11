@@ -7,7 +7,7 @@ from typing import Literal
 import kiwisolver as kiwi
 
 from .editing import Record
-from .model import Align, Clearance, Frame, Inside, Scene
+from .model import Align, Clearance, Frame, Inside, Scene, Support
 
 TOLERANCE = 1e-5
 
@@ -82,7 +82,24 @@ def _frame_status(rule: Frame, report: Record) -> Record:
         and min(*box[:2], 1 - box[2], 1 - box[3]) >= rule.margin - TOLERANCE
         and fill >= rule.min_fill - TOLERANCE
     )
-    return {"satisfied": ok, "box": box, "fill": fill, "depth_clipped": clipped}
+    status: Record = {
+        "satisfied": ok,
+        "box": box,
+        "fill": fill,
+        "depth_clipped": clipped,
+    }
+    if rule.min_visible:
+        visibility = report["frame"].get("visibility")
+        if visibility is None:
+            raise ValueError("missing visibility measurement")
+        status.update(
+            visibility=visibility,
+            min_visible=rule.min_visible,
+            satisfied=ok
+            and visibility["sufficient"]
+            and visibility["fraction"] >= rule.min_visible,
+        )
+    return status
 
 
 class Layout:
@@ -120,7 +137,29 @@ class Layout:
                 if isinstance(rule, Frame):
                     info.update(_frame_status(rule, report))
                 else:
-                    rows = self._compile(rule)
+                    if isinstance(rule, Support):
+                        contact = report.get("supports", {}).get(rule.name)
+                        if not contact:
+                            raise ValueError("missing support measurement")
+                        if "error" in contact:
+                            raise ValueError(contact["error"])
+                        info["contact"] = contact
+                        rows = [
+                            _Row(
+                                "z",
+                                "surface",
+                                self._move(
+                                    contact["subject_mesh"], "z", contact["subject_z"]
+                                ),
+                                "==",
+                                self._move(
+                                    contact["target_mesh"], "z", contact["target_z"]
+                                )
+                                + rule.gap,
+                            )
+                        ]
+                    else:
+                        rows = self._compile(rule)
                     self.rows[rule.name] = rows
                     measurements = [row.measurement() for row in rows]
                     info.update(
@@ -225,7 +264,16 @@ class Layout:
 
     def propose(self) -> list[Record]:
         """Return minimal local translation edits, or a camera fit once geometry settles."""
+        # Horizontal moves change the surface under the subject. Resolve them
+        # first, then remeasure the footprint before imposing vertical contact.
+        horizontal = any(c["kind"] == "support" for c in self.checks) and any(
+            m["axis"] != "z" and m["error"] > TOLERANCE
+            for c in self.checks
+            for m in c.get("measurements", [])
+        )
         for status in self.checks:
+            if horizontal and status["kind"] == "support":
+                continue
             if "error" in status:
                 raise ValueError(f"{status['name']}: {status['error']}")
         if all(c["satisfied"] for c in self.checks if c["kind"] != "frame"):
@@ -244,7 +292,8 @@ class Layout:
         for name, rows in self.rows.items():
             try:
                 for row in rows:
-                    row.require(solver)
+                    if not horizontal or row.axis != "z":
+                        row.require(solver)
             except kiwi.UnsatisfiableConstraint as exc:
                 raise ValueError(
                     f"conflicting layout requirements at {name!r} on {row.axis}"

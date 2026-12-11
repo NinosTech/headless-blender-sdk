@@ -487,6 +487,9 @@ class Toolbox:
                 "checks": result.trace[-1]["checks"],
                 "exposure": [t["exposure"] for t in result.trace if "exposure" in t],
             }
+            for step in result.trace:
+                if "search" in step:
+                    data["repair"]["search"] = step["search"]
             if not result.ok:
                 return {
                     **data,

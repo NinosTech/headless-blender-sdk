@@ -1276,7 +1276,7 @@
   },
   {
     "name": "scene_repair",
-    "description": "Solve world-space placement and camera constraints. Recheck in Blender and optionally match median brightness. Unresolved corrections leave history unchanged.",
+    "description": "Solve placement and framing. Frame min_visible checks occlusion and max_orbit allows a bounded change of angle. Recheck in Blender and optionally match median brightness. Unresolved corrections leave history unchanged.",
     "inputSchema": {
       "$defs": {
         "ExposureGoal": {

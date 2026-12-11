@@ -135,7 +135,7 @@ class Edit(Candidate):
 
 
 class RepairCommand(Candidate):
-    """Solve world-space placement and camera constraints. Recheck in Blender and optionally match median brightness. Unresolved corrections leave history unchanged."""
+    """Solve placement and framing. Frame min_visible checks occlusion and max_orbit allows a bounded change of angle. Recheck in Blender and optionally match median brightness. Unresolved corrections leave history unchanged."""
 
     message: Message = "Repair constraints"
 
@@ -244,8 +244,8 @@ def guide(topic: str) -> Record:
             "conventions": [
                 "Meters, Z up, XYZ Euler degrees, sRGB #RRGGBB. Object names are unique. Parent transforms are local.",
                 "Box size is full XYZ dimensions. Lathe uses radius and z pairs. Extrusion uses an XY outline. Tube sweeps a 3D polyline. CSG combines solid shapes using ordered difference, union and intersect steps.",
-                "Constraints use world bounds of a mesh or a group's descendant meshes. Align min Z to world 0 to ground a part. Use target_edge=max and an offset to stack.",
-                "Frame covers the whole subtree. Focused previews refit unless fit=false. View and pick coordinates are normalized from top left.",
+                "Align, inside and clearance use world bounds. For uneven surfaces, use support with subject, target and optional vertical gap. It needs shared XY area. Align min Z to world 0 for a flat floor.",
+                "Frame covers the whole subtree. Set min_visible=0.9 and max_orbit=45 to allow up to 45 degrees of camera rotation around obstructions. Focused previews refit unless fit=false. View and pick coordinates are normalized from top left.",
             ],
             "create": {
                 "scene": {

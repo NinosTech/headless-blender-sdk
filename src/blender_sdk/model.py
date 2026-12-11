@@ -334,21 +334,50 @@ class Clearance(Rule):
     gap: Annotated[Number, Field(ge=0)] = 0
 
 
+class Support(Rule):
+    """Set the vertical gap above a target using the shared XY footprint of both subtrees."""
+
+    kind: Literal["support"] = "support"
+    target: Name
+    gap: Annotated[Number, Field(ge=0)] = 0
+
+    @property
+    def axis(self) -> Literal["z"]:
+        return "z"
+
+
 class Frame(Rule):
     """Keep a subject and its descendants in view. Margin is a fraction per side."""
 
     kind: Literal["frame"] = "frame"
     margin: Annotated[float, Field(strict=True, ge=0, lt=0.5)] = 0.08
     min_fill: Unit = 0
+    min_visible: Unit = Field(
+        default=0,
+        exclude_if=lambda v: v == 0,
+        description="Minimum sampled fraction of the isolated silhouette visible in the scene. Zero disables this check.",
+    )
+    max_orbit: float = Field(
+        default=0,
+        strict=True,
+        ge=0,
+        le=180,
+        exclude_if=lambda v: v == 0,
+        description="Maximum view direction change in degrees per repair. Requires min_visible. Zero keeps the angle fixed.",
+    )
 
     @model_validator(mode="after")
     def room_for_subject(self) -> Self:
+        if self.max_orbit and not self.min_visible:
+            raise ValueError("max_orbit requires a positive min_visible")
         if self.min_fill > 1 - 2 * self.margin + 1e-9:
             raise ValueError("min_fill exceeds the space left by the margin")
         return self
 
 
-Constraint = Annotated[Align | Inside | Clearance | Frame, Field(discriminator="kind")]
+Constraint = Annotated[
+    Align | Inside | Clearance | Support | Frame, Field(discriminator="kind")
+]
 
 
 class Scene(Model):

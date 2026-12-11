@@ -506,3 +506,115 @@ def test_visual_compare(tmp_path):
         for path in answer.images:
             with Image.open(path) as img:
                 assert img.size == (160, 120)
+
+
+def blocked_shot(orbit=0, ortho=None):
+    return Scene(
+        nodes=(
+            Node(name="Root"),
+            Node(name="Part", parent="Root", geometry=Box()),
+            Node(
+                name="Screen",
+                geometry=Box(size=(0.45, 0.1, 1.8)),
+                location=(0.26, -1.5, 0),
+            ),
+            Node(name="Behind", geometry=Box(size=(2, 0.1, 2)), location=(0, 1.5, 0)),
+        ),
+        camera=Camera(location=(0, -6, 0), ortho_scale=ortho),
+        constraints=(
+            Frame(
+                name="Show",
+                subject="Root",
+                margin=0.1,
+                min_fill=0.75,
+                min_visible=0.97,
+                max_orbit=orbit,
+            ),
+        ),
+    )
+
+
+@pytest.mark.parametrize("ortho", [None, 4])
+def test_visible_silhouette_and_bounded_search(worker, ortho):
+    from math import acos, degrees, dist
+
+    initial = blocked_shot(50, ortho)
+    observation = worker.check(initial)["checks"][0]
+    assert not observation["satisfied"]
+    before = observation["visibility"]
+    assert 0.3 < before["fraction"] < 0.8
+    assert before["blockers"] == {"Screen": before["samples"] - before["visible"]}
+    result = worker.repair(initial, max_steps=1)
+    assert result.ok, result.reason
+    final = result.scene
+    assert initial.updated(camera=final.camera) == final
+    assert apply_edits(initial, result.edits) == final
+    search = result.trace[0]["search"]
+    assert search["tried"] >= search["verified"] > 0
+    assert 0 < search["degrees"] <= 50
+    camera = final.camera
+    angle = degrees(
+        acos(
+            (camera.target[1] - camera.location[1])
+            / dist(camera.target, camera.location)
+        )
+    )
+    assert angle == pytest.approx(search["degrees"], abs=0.002)
+    assert (camera.ortho_scale is None) == (ortho is None)
+    assert camera.lens_mm == initial.camera.lens_mm
+    check = worker.check(final)["checks"][0]
+    assert check["satisfied"] and check["visibility"]["fraction"] >= 0.97
+    assert check["visibility"] == search["visibility"]
+    assert not worker.repair(final).edits
+    assert worker.check(initial)["checks"][0] == observation
+
+
+@pytest.mark.parametrize("orbit", [0, 2])
+def test_visibility_budget_failure_does_not_mutate_scene(worker, orbit):
+    scene = blocked_shot(orbit)
+    result = worker.repair(scene)
+    assert not result.ok and result.scene == scene and not result.edits
+    assert "visibility" in result.reason
+    search = result.trace[-1]["search"]
+    assert not search["camera"] and search["degrees"] <= orbit
+    assert search["tried"] == (9 if orbit else 1)
+    assert search["visibility"]["blockers"].get("Screen")
+    assert worker.pick(scene, 0.55, 0.5)["name"] == "Screen"
+
+
+def test_visibility_checks_guard_export_and_support_review(tmp_path):
+    with Toolbox(tmp_path) as tools:
+        tools.project.commit(blocked_shot(), base=0, message="Blocked shot")
+        refused = tools.call("scene_repair", {"base": 1})
+        assert not refused.ok and not refused.data["committed"]
+        assert refused.data["repair"]["search"]["camera"] is None
+        assert tools.project.head == 1
+        failed = tools.call("scene_export", {"formats": ["blend"]})
+        assert failed.data["error"] == "unsatisfied_constraints"
+        assert failed.data["unmet"][0]["visibility"]["blockers"].get("Screen")
+        draft = tools.call(
+            "scene_edit",
+            {
+                "base": 1,
+                "message": "Find a view",
+                "repair": True,
+                "commit": False,
+                "edits": [
+                    {
+                        "op": "update",
+                        "collection": "constraints",
+                        "name": "Show",
+                        "changes": {"max_orbit": 45},
+                    }
+                ],
+            },
+        )
+        assert draft.ok, draft.data
+        key = draft.data["revision"]
+        assert tools.project.head == 1 and key.startswith("d_")
+        measured = tools.call("scene_measure", {"revision": key}).data
+        assert (
+            measured["satisfied"] and measured["checks"][0]["visibility"]["sufficient"]
+        )
+        assert tools.call("scene_export", {"revision": key, "formats": ["blend"]}).ok
+        assert tools.project.head == 1

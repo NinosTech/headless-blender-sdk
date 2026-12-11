@@ -53,6 +53,26 @@ The MCP server returns structured JSON plus PNG content blocks for visual calls.
 | `scene_restore` | Restore a prior snapshot as a new commit. |
 | `scene_export` | Generate selected artifacts in a fresh directory. By default, reject unmet geometric or projection constraints. |
 
+## Ask for measured contact and visibility
+
+On a scene with nodes named `Product` and `Shelf`, pass the following to `scene_edit`. Use the current head as `base`. Update an existing frame rule if the scene already has one.
+
+```json
+{
+  "base": 1,
+  "message": "Rest the product on the shelf and find a clear view",
+  "edits": [
+    {"op":"add","collection":"constraints","value":{"kind":"support","name":"Rest","subject":"Product","target":"Shelf"}},
+    {"op":"add","collection":"constraints","value":{"kind":"frame","name":"Shot","subject":"Product","margin":0.10,"min_fill":0.75,"min_visible":0.95,"max_orbit":35}}
+  ],
+  "repair": true,
+  "commit": false,
+  "view": {"size":512}
+}
+```
+
+Look for the limiting surfaces in `repair.checks`, and the turn in degrees and candidate counts in `repair.search` when a search ran. Inspect the draft image before accepting. If no shared XY area exists, adjust lateral placement. If the shot fails, inspect `visibility.blockers` and the allowed angle. The old revision stays in place on failure.
+
 ## Try a variant
 
 With the imported scene at revision 1, try this command from the checkout.

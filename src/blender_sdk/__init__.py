@@ -23,6 +23,7 @@ from .model import (
     Render,
     Scene,
     Sphere,
+    Support,
     Torus,
     Tube,
 )
@@ -68,6 +69,7 @@ __all__ = [
     "Scene",
     "Session",
     "Sphere",
+    "Support",
     "Toolbox",
     "Torus",
     "Tube",

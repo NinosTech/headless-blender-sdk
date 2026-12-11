@@ -108,3 +108,24 @@ def test_settings():
         Render(samples=0)
     with pytest.raises(ValidationError):
         Torus(major_radius=1, minor_radius=1)
+
+
+def test_visibility_goal_is_opt_in_and_serializes():
+    from blender_sdk import Frame
+
+    frame = Frame(name="Compose", subject="Root")
+    assert "min_visible" not in frame.model_dump()
+    assert "max_orbit" not in frame.model_dump()
+    opted_in = frame.updated(min_visible=0.95, max_orbit=180)
+    assert Frame.model_validate_json(opted_in.model_dump_json()) == opted_in
+    for invalid in (
+        {"min_visible": True},
+        {"min_visible": -0.1},
+        {"min_visible": 1.01},
+        {"max_orbit": -1},
+        {"max_orbit": 181},
+        {"max_orbit": True},
+        {"max_orbit": 30, "min_visible": 0},
+    ):
+        with pytest.raises(ValidationError):
+            opted_in.updated(**invalid)

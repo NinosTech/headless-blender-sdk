@@ -208,6 +208,12 @@ class Session:
             hit: dict[str, Any] | None = report["hit"]
             return hit
 
+    def _find_view(self, scene: Scene) -> dict[str, Any]:
+        with TemporaryDirectory() as tmp:
+            report = self._observe(Path(tmp), scene, action="find_view")
+            result: dict[str, Any] = report["search"]
+            return result
+
     def check(self, scene: Scene) -> dict[str, Any]:
         return analyze(scene, self.measure(scene))
 
