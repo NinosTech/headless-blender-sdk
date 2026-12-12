@@ -48,11 +48,12 @@ The MCP server returns structured JSON plus PNG content blocks for visual calls.
 | `scene_measure` | Evaluated world bounds, projection, topology and constraint status. Request mesh pairs to inspect surface intersections. |
 | `scene_preview` | Render up to six views. Return brightness, visible names and optional object masks. |
 | `scene_storyboard` | Render up to twelve frames on one sheet with per-frame warnings and optional constraint results. |
-| `scene_follow` | Fit and bake an animated camera path around a named subject. |
+| `scene_visibility` | Locate blocked intervals, the worst frame and the names of foreground objects. Pass `detail=true` for every sample. |
+| `scene_follow` | Fit an animated camera path to a subject. Use `min_visible` and `max_orbit` to search for one angle correction across the shot. |
 | `scene_pick` | Identify the first surface at a normalized point and get the world-space hit and normal. |
 | `scene_repair` | Correct declared placement and framing rules. Optionally adjust exposure against the measured image. |
 | `scene_history` | Committed revisions and drafts for a chosen base. |
-| `scene_compare` | Changed field paths. Pass a view for renders, a difference map and offline review page. |
+| `scene_compare` | Compare whole models or specify `frame` to compare two poses. Add a view for renders, a difference map and an offline review page. |
 | `scene_accept` | Commit a reviewed draft if its base is still current. |
 | `scene_restore` | Restore a prior snapshot as a new commit. |
 | `scene_export` | Generate selected artifacts in a fresh directory. By default, reject unmet frame 1 constraints. |
@@ -112,6 +113,16 @@ Use `scene_edit` to create a draft shot. The authored transforms are frame 1.
 3. For a closer look, pass `frame` and the same `revision` to `scene_preview`, `scene_pick` or `scene_measure`. Use `view.fit=false` with a focus to preserve the camera move.
 4. Read part of a long track using `scene_inspect` with `{"revision":"TRACKED_ID","collection":"timeline","names":["Camera"],"channel":"location","offset":30,"limit":5}`. Adjust a single key with `{"op":"key","object":"Product","channel":"rotation","frame":36,"value":[0,0,18]}` in an edit batch. Reapply tracking after changing the subject path.
 5. Promote the chosen draft with `scene_accept`. Call `scene_export` with `{"formats":["blend","glb","png","mp4"],"archive":true}`. The `archive` field in the reply points to the ZIP. Increase the host's `--timeout` for long renders.
+
+## Fix a blocked camera move
+
+For the [orbit example](../examples/clear_path.py), the subject is `Body`. Run the following against the saved project, substituting the current numeric head for `base`.
+
+1. Call `scene_visibility` with `{"subject":"Body","min_visible":0.98}`. Read `intervals`, `worst.frame` and `worst.blockers`. The tool uses first-hit rays and leaves the camera unchanged.
+2. Call `scene_follow` with `{"subject":"Body","base":1,"min_visible":0.98,"max_orbit":40,"commit":false}`. If no path meets the goal, read `tracking.search.initial` for an obstructed frame and its blockers. The project head stays unchanged.
+3. Call `scene_compare` with `{"start":1,"end":"DRAFT_ID","frame":35,"view":{"fit":false}}` to compare the two poses. Use the same `frame` in `scene_inspect` with `collection="camera"` or with `collection="nodes"` and `detail=true`.
+
+The default host limit for visibility across a shot is 240 sampled frames. Use a larger `step` for longer timelines. A step above 1 can miss brief occlusions.
 
 ## Ask for measured contact and visibility
 

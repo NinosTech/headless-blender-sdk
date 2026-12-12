@@ -47,6 +47,7 @@ class Limits:
     max_constraints: int = 512
     max_pixels: int = 16_777_216
     max_sample_pixels: int = 512_000_000
+    max_visibility_frames: int = 240
     max_tracking_vertices: int = 80_000_000
     max_motion_samples: int = 120_000
     max_video_sample_pixels: int = 4_000_000_000
@@ -472,22 +473,31 @@ class Toolbox:
             }, ()
         if isinstance(q, cmd.Compare):
             start, end = project.get(q.start), project.get(q.end)
+            first, last = start.scene, end.scene
+            if q.frame is not None:
+                if first.timeline:
+                    first = first.at(q.frame)
+                if last.timeline:
+                    last = last.at(q.frame)
             comparison: Record = {
                 "start": start.number,
                 "end": end.number,
-                "diff": diff(start.scene, end.scene),
+                "diff": diff(first, last),
+                **({"frame": q.frame} if q.frame is not None else {}),
             }
             if not q.view:
                 return comparison, ()
             self.limits.validate(start.scene, self.assets)
             self.limits.validate(end.scene, self.assets)
             directory = self._output("comparison")
-            before = self.session.preview(start.scene, q.view)
-            after = self.session.preview(end.scene, q.view)
+            before = self.session.preview(first, q.view)
+            after = self.session.preview(last, q.view)
             pixel = compare_images(before, after, directory)
             if "changed_fraction" in pixel:
                 pixel["review"] = str(
-                    write_review(directory, before, after, start, end, pixel)
+                    write_review(
+                        directory, before, after, start, end, pixel, frame=q.frame
+                    )
                 )
             comparison["visual"] = pixel
             return comparison, tuple(directory / n for n in pixel["images"])
@@ -509,12 +519,24 @@ class Toolbox:
         scene = ref.scene
         info = _info(ref)
         if isinstance(q, cmd.Inspect):
+            if q.frame is not None:
+                scene = scene.at(q.frame)
+                info.update(frame=q.frame, pose_sha256=scene.digest)
             return {**info, **_inspect(scene, q)}, ()
         self.limits.validate(scene, self.assets)
         if isinstance(q, cmd.FrameRead) and (scene.timeline or q.frame != 1):
             info["revision_sha256"] = scene.digest
             scene = scene.at(q.frame)
             info.update(frame=q.frame, model_sha256=scene.digest)
+        if isinstance(q, cmd.VisibilityCommand):
+            if len(q.options(scene)["frames"]) > self.limits.max_visibility_frames:
+                raise ValueError("visibility frame limit exceeded, increase step")
+            trace = self.session.visibility(
+                scene, q.subject, step=q.step, grid=q.grid, min_visible=q.min_visible
+            )
+            if not q.detail:
+                trace.pop("frames")
+            return {**info, **trace}, ()
         if isinstance(q, cmd.StoryboardCommand):
             count = len(q.selected(scene))
             if count * q.size**2 * q.samples > self.limits.max_sample_pixels:
@@ -648,17 +670,28 @@ class Toolbox:
                 raise ValueError(
                     "tracking budget exceeded, increase step or use a smaller subject"
                 )
-            scene = self.session.follow(
-                scene, q.subject, margin=q.margin, mode=q.mode, step=q.step
+            if options["min_visible"] and samples > self.limits.max_visibility_frames:
+                raise ValueError("visibility frame limit exceeded, increase step")
+            plan = self.session.plan_shot(
+                scene,
+                q.subject,
+                margin=q.margin,
+                mode=q.mode,
+                step=q.step,
+                min_visible=q.min_visible,
+                max_orbit=q.max_orbit,
             )
+            data["tracking"] = plan.report
+            if not plan.ok:
+                return {
+                    **data,
+                    "ok": False,
+                    "committed": False,
+                    "error": "unresolved",
+                    "message": plan.reason,
+                }, ()
+            scene = plan.scene
             self.limits.validate(scene, self.assets)
-            data["tracking"] = {
-                "subject": q.subject,
-                "mode": q.mode,
-                "margin": options["margin"],
-                "samples": samples,
-                "step": q.step,
-            }
         elif isinstance(q, cmd.RepairCommand) or q.repair or q.exposure:
             result = self.session.repair(
                 scene, exposure=q.exposure, max_steps=q.max_steps

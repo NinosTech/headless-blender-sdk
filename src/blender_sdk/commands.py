@@ -21,7 +21,7 @@ from .preview import View, ViewName
 from .repair import ExposureGoal
 from .runner import Format
 from .storyboard import BoardOptions
-from .tracking import Tracking
+from .tracking import Tracking, VisibilitySweep
 
 Number = Annotated[int, Field(strict=True, ge=1, le=2**63 - 1)]
 DraftId = Annotated[str, Field(pattern=r"^d_[0-9a-f]{24}$")]
@@ -61,6 +61,14 @@ class Read(Model):
 class Inspect(Read):
     """Start here. Read the brief, current revision and counts, or page through a collection. Set detail to see editable fields."""
 
+    frame: int | None = Field(
+        default=None,
+        strict=True,
+        ge=1,
+        le=10000,
+        description="Sample node, light or camera properties at this frame without rendering.",
+    )
+
     collection: Literal[
         "summary",
         "nodes",
@@ -93,6 +101,12 @@ class Inspect(Read):
 
     @model_validator(mode="after")
     def filters(self) -> Self:
+        if self.frame is not None and self.collection not in (
+            "nodes",
+            "lights",
+            "camera",
+        ):
+            raise ValueError("frame inspection requires nodes, lights or camera")
         if self.channel and (self.collection != "timeline" or len(self.names) != 1):
             raise ValueError(
                 "a channel query needs collection=timeline and exactly one name"
@@ -123,6 +137,13 @@ class Compare(Model):
 
     start: Reference
     end: Reference | None = None
+    frame: int | None = Field(
+        default=None,
+        strict=True,
+        ge=1,
+        le=10000,
+        description="Compare the evaluated poses at this frame. A still scene holds its only pose. Omit to compare the complete models.",
+    )
     view: View | None = Field(
         default=None,
         description="Render both revisions. Equal dimensions also produce a 3x difference image and an interactive review HTML file.",
@@ -150,7 +171,7 @@ class Proposal(Write):
 
 
 class Follow(Proposal, Tracking):
-    """Follow an animated subtree and bake camera location, target and orthographic scale. Replaces orbit and existing framing tracks, preserving angles and lens changes. Try commit=false to review."""
+    """Follow an animated subtree. Bake the camera path while preserving lens changes. Set min_visible and max_orbit to find a single angle correction across the shot. Use commit=false for a draft."""
 
     message: Message = "Follow the subject"
 
@@ -250,6 +271,14 @@ class Pick(FrameRead):
     y: Unit
 
 
+class VisibilityCommand(Read, VisibilitySweep):
+    """Find blocked intervals and their worst frames along the existing camera path. Returns first-hit blockers without rendering images."""
+
+    detail: Flag = Field(
+        default=False, description="Include the per-frame sample counts and occluders."
+    )
+
+
 class StoryboardCommand(Read, BoardOptions):
     """Review up to twelve frames in one PNG, with time, visible area, brightness and warnings for each. Uses the authored camera path."""
 
@@ -279,6 +308,7 @@ TOOLS: dict[str, type[Model]] = {
     "scene_preview": PreviewCommand,
     "scene_pick": Pick,
     "scene_storyboard": StoryboardCommand,
+    "scene_visibility": VisibilityCommand,
     "scene_follow": Follow,
     "scene_repair": RepairCommand,
     "scene_history": History,
@@ -294,6 +324,7 @@ READ_ONLY = {
     "scene_guide",
     "scene_validate",
     "scene_measure",
+    "scene_visibility",
     "scene_pick",
     "scene_history",
 }
@@ -327,8 +358,8 @@ def guide(topic: str) -> Record:
                 "Call scene_measure for evaluated bounds. Use scene_preview and scene_pick with the same view. A missed sample is not proof of occlusion.",
                 "Use scene_repair or edit with repair=true. Inspect conflicts before retrying. Use scene_accept on the chosen draft with its unchanged numeric base.",
                 "For motion, add an animate edit with timeline={end, fps, tracks}. Frame 1 uses the starting pose. Each track has object, channel, easing and keys=[{frame, value}]. Use a track edit to replace one channel or key with object, channel, frame and value to adjust one key. Orbit values are degrees around the camera target.",
-                "Use scene_follow with the current base and a subject to keep moving geometry in frame. Steady follows its root at a fixed distance. Tight adjusts to the subtree each frame. Stage a draft to retain the original camera tracks.",
-                "Use scene_storyboard for a shot overview. Preview, measure and pick share a frame number. MP4 needs an animated scene with even width and height.",
+                "Use scene_follow with the current base and a subject to keep moving geometry in frame. Steady follows its root at a fixed distance. Tight adjusts to the subtree each frame. Use min_visible=0.95 and max_orbit=40 to avoid blockers throughout the shot. Stage a draft to retain the original camera tracks.",
+                "Call scene_visibility to find blocked intervals. Use scene_storyboard for a shot overview. Preview, measure, pick and compare can share a frame number. MP4 needs an animated scene with even width and height.",
                 "Call scene_export. On a stale base, inspect the latest head, compare and reapply only the intended changes.",
             ],
             "conventions": [

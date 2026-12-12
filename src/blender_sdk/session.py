@@ -19,7 +19,7 @@ from .preview import Preview, View
 from .repair import ExposureGoal, Repair, repair
 from .runner import Blender, BuildError, BuildResult, Format, publish
 from .storyboard import BoardOptions, Storyboard, render_board
-from .tracking import Tracking, TrackingMode, apply_tracking
+from .tracking import ShotPlan, Tracking, TrackingMode, VisibilitySweep, apply_tracking
 
 
 def _read(
@@ -200,6 +200,67 @@ class Session:
             folder = Path(tmp)
             return Preview.load(folder, self._observe(folder, scene, options), view)
 
+    def visibility(
+        self,
+        scene: Scene,
+        subject: str,
+        *,
+        step: int = 1,
+        grid: int = 128,
+        min_visible: float | None = None,
+    ) -> dict[str, Any]:
+        """Locate occluded intervals of an authored shot using first-hit rays."""
+        sweep = VisibilitySweep(
+            subject=subject, step=step, grid=grid, min_visible=min_visible
+        )
+        options = sweep.options(scene)
+        with TemporaryDirectory() as tmp:
+            rows = self._observe(Path(tmp), scene, options, action="visibility")[
+                "frames"
+            ]
+        return sweep.summarize(options, rows)
+
+    def plan_shot(
+        self,
+        scene: Scene,
+        subject: str,
+        *,
+        margin: float | None = None,
+        mode: TrackingMode = "steady",
+        step: int = 1,
+        min_visible: float | None = None,
+        max_orbit: float | None = None,
+    ) -> ShotPlan:
+        """Try a continuous camera correction while keeping the scene unchanged on failure."""
+        options = Tracking(
+            subject=subject,
+            margin=margin,
+            mode=mode,
+            step=step,
+            min_visible=min_visible,
+            max_orbit=max_orbit,
+        ).options(scene)
+        with TemporaryDirectory() as tmp:
+            report = self._observe(Path(tmp), scene, options, action="follow")[
+                "tracking"
+            ]
+        details = {
+            **{k: v for k, v in options.items() if k != "frames"},
+            "samples": len(options["frames"]),
+            "step": step,
+        }
+        if "search" in report:
+            details["search"] = report["search"]
+        if "poses" not in report:
+            return ShotPlan(
+                False,
+                scene,
+                details,
+                "no shared camera offset met the visibility goal within the search budget",
+            )
+        result = apply_tracking(scene, options["frames"], report)
+        return ShotPlan(True, result, details)
+
     def follow(
         self,
         scene: Scene,
@@ -208,14 +269,22 @@ class Session:
         margin: float | None = None,
         mode: TrackingMode = "steady",
         step: int = 1,
+        min_visible: float | None = None,
+        max_orbit: float | None = None,
     ) -> Scene:
-        """Bake a camera move following an animated subtree at the authored angles."""
-        options = Tracking(
-            subject=subject, margin=margin, mode=mode, step=step
-        ).options(scene)
-        with TemporaryDirectory() as tmp:
-            report = self._observe(Path(tmp), scene, options, action="follow")
-        return apply_tracking(scene, options["frames"], report["tracking"])
+        """Return a shot with baked camera motion. Use plan_shot for diagnostics."""
+        plan = self.plan_shot(
+            scene,
+            subject,
+            margin=margin,
+            mode=mode,
+            step=step,
+            min_visible=min_visible,
+            max_orbit=max_orbit,
+        )
+        if not plan.ok:
+            raise ValueError(plan.reason)
+        return plan.scene
 
     def storyboard(
         self,

@@ -39,6 +39,7 @@ from .runner import Blender, BuildError, BuildResult, Format
 from .session import Session
 from .storyboard import Storyboard
 from .toolbox import Limits, Reply, Toolbox
+from .tracking import ShotPlan
 
 __all__ = [
     "CSG",
@@ -80,6 +81,7 @@ __all__ = [
     "Revision",
     "Scene",
     "Session",
+    "ShotPlan",
     "Sphere",
     "Storyboard",
     "Support",

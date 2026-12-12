@@ -14,6 +14,7 @@ from blender_sdk import (
     Keyframe,
     Light,
     Limits,
+    Material,
     Node,
     Render,
     Scene,
@@ -195,3 +196,88 @@ def test_follow_review_and_publish_in_one_session(tmp_path):
         tight = tools.session.follow(ortho, "Group", mode="tight", step=2)
         assert tight.camera.ortho_scale < 10
         assert tools.session.check(tight.at(3))["satisfied"]
+
+
+@pytest.mark.blender
+@pytest.mark.skipif(
+    not shutil.which(os.getenv("BLENDER_BIN", "blender")), reason="requires Blender"
+)
+def test_track_past_moving_blocker_and_inspect_the_limiting_frame(tmp_path):
+    source = Scene(
+        nodes=(
+            Node(name="Product", geometry=Box()),
+            Node(name="Slider", location=(-2, -1.5, 0), scale=(0.55, 0.1, 1.2)),
+            Node(name="Screen", parent="Slider", geometry=Box(), material="Ink"),
+        ),
+        materials=(Material(name="Ink", color="#08101a"),),
+        camera=Camera(location=(0, -7, 0)),
+        constraints=(
+            Frame(
+                name="Shot",
+                subject="Product",
+                margin=0.12,
+                min_visible=0.98,
+                max_orbit=45,
+            ),
+        ),
+        timeline=Timeline(
+            end=9,
+            fps=12,
+            tracks=(
+                Track(
+                    object="Slider",
+                    channel="location",
+                    keys=(Keyframe(frame=9, value=(2, -1.5, 0)),),
+                ),
+            ),
+        ),
+    )
+    with Toolbox(tmp_path, blender=Blender(threads=2)) as tools:
+        initial = tools.session.follow(source, "Product", min_visible=0)
+        tools.project.commit(initial, base=0, message="Moving screen")
+        failed = tools.call(
+            "scene_follow", {"base": 1, "subject": "Product", "max_orbit": 0}
+        )
+        assert failed.data["error"] == "unresolved" and tools.project.head == 1
+        trace = tools.call("scene_visibility", {"subject": "Product"})
+        assert len(trace.data["intervals"]) == 1 and "frames" not in trace.data
+        worst = trace.data["worst"]
+        assert worst["frame"] == 5 and worst["fraction"] < 0.1
+        assert list(worst["blockers"]) == ["Screen"]
+        assert tools.session.check(initial.at(5))["checks"][0]["visibility"][
+            "fraction"
+        ] == pytest.approx(worst["fraction"])
+        shot = tools.call(
+            "scene_follow", {"base": 1, "subject": "Product", "commit": False}
+        )
+        assert shot.ok and tools.project.head == 1
+        search = shot.data["tracking"]["search"]
+        assert 0 < search["degrees"] <= 45 and search["worst"]["fraction"] >= 0.98
+        ref = shot.data["revision"]
+        after = tools.call(
+            "scene_visibility", {"subject": "Product", "revision": ref, "detail": True}
+        )
+        assert after.data["satisfied"] and len(after.data["frames"]) == 9
+        assert after.data["worst"]["fraction"] == pytest.approx(
+            search["worst"]["fraction"], abs=0.001
+        )
+        assert tools.project.get(ref).scene.nodes == source.nodes
+        slider = tools.call(
+            "scene_inspect",
+            {
+                "revision": ref,
+                "frame": 5,
+                "collection": "nodes",
+                "names": ["Slider"],
+                "detail": True,
+            },
+        )
+        assert slider.data["nodes"][0]["location"] == [0, -1.5, 0]
+        result = tools.call(
+            "scene_compare",
+            {"start": 1, "end": ref, "frame": 5, "view": {"size": 128, "samples": 1}},
+        )
+        assert result.ok and result.data["frame"] == 5
+        assert "timeline" not in result.data["diff"]
+        assert "camera.location" in result.data["diff"]["settings"]
+        assert result.data["visual"]["changed_fraction"] > 0.1

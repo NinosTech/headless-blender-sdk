@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _blender.animation import animated, video
 from _blender.paths import clean_png, localize_append_paths, reset_browser_paths
 from _blender.scene import Runtime
+from _blender.silhouette import sweep
 from _blender.support import measure_supports
 from _blender.tracking import follow
 from _blender.visibility import find_view, visibility
@@ -78,6 +79,8 @@ def execute(runtime, folder, action, formats=(), options=None):
     report = {"blender_version": bpy.app.version_string, "sync": stats}
     if action == "vision":
         report.update(vision(runtime, spec, options, folder))
+    elif action == "visibility":
+        report["frames"] = sweep(runtime, spec, options)
     elif action == "follow":
         report["tracking"] = follow(runtime, spec, options)
     elif action == "find_view":

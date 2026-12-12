@@ -2,15 +2,15 @@
 
 Build a scene from Python or JSON, bring in a real model, and give an AI agent named parts it can **edit, position, animate and render**. Blender runs in the background. Each change can be reviewed as a draft before it becomes a revision.
 
-The SDK includes 18 tools for MCP and function-calling clients. You can also use it from Python or the command line with no AI service, account or API key.
+The SDK includes 19 tools for MCP and function-calling clients. You can also use it from Python or the command line with no AI service, account or API key.
 
-| Initial shot | After position, framing and exposure repair | Reviewed material and lens edits |
-| --- | --- | --- |
-| ![Underexposed camera cropped by the frame](docs/before.png) | ![Orange pocket camera on the tabletop](docs/repaired.png) | ![Forest green enamel and brass camera](docs/forest.png) |
+[![An orbit past a vase, before and after a camera path adjustment](docs/clear-path.png)](docs/clear-path.mp4)
+
+[Watch the three-second comparison](https://github.com/NinosTech/headless-blender-sdk/raw/refs/heads/main/docs/clear-path.mp4) · [Run the shot planner example](examples/clear_path.py)
+
+In this 72-frame orbit, the vase blocked the product on frames 14–59 at a 98% visibility goal. The planner raised the view by 30° for the whole shot. The minimum visible fraction of the sampled product silhouette went from **56.7% to 99.6%**. The props, lens and timing stayed the same.
 
 [Download the source ZIP](https://github.com/NinosTech/headless-blender-sdk/archive/refs/heads/main.zip) · [Example GLB](docs/camera.glb) · [Scene JSON](examples/forest.json) · [AI client guide](docs/agents.md)
-
-Open `docs/review.html` from the downloaded project to compare the two finished designs offline. Drag the divider, select a part in the render and see its local transform and the corresponding tool request.
 
 ## Get started
 
@@ -29,7 +29,21 @@ Every build writes to a **new directory**. It includes a normalized `scene.json`
 
 With pip, install from the checkout using `python -m pip install '.[mcp]'` in a virtual environment. Omit `uv run --locked` when using the installed command. Use `python -m pip install .` for the SDK without the MCP server.
 
+## Plan a camera path
+
+```sh
+uv run --locked python examples/clear_path.py build/orbit
+```
+
+This example saves the original path and a corrected draft. It writes two storyboards, measurements for every frame and an interactive comparison at the most obstructed frame. Add `--video` to render both movies. In an agent session, use `scene_visibility` to locate blocked intervals and `scene_follow` to try one angle adjustment across the shot. See [how the search works](docs/reference.md#visibility-across-a-shot).
+
 ## Try a complete editing session
+
+| Initial shot | After position, framing and exposure repair | Reviewed material and lens edits |
+| --- | --- | --- |
+| ![Underexposed camera cropped by the frame](docs/before.png) | ![Orange pocket camera on the tabletop](docs/repaired.png) | ![Forest green enamel and brass camera](docs/forest.png) |
+
+Open `docs/review.html` from the downloaded project to compare the two finished designs offline. Drag the divider, select a part in the render and see its local transform and the corresponding tool request.
 
 ```sh
 uv run --locked python examples/studio.py build/studio

@@ -1318,6 +1318,21 @@
           "description": "Commit number or draft ID. Omit for the current commit.",
           "title": "Revision"
         },
+        "frame": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sample node, light or camera properties at this frame without rendering.",
+          "title": "Frame"
+        },
         "collection": {
           "default": "summary",
           "enum": [
@@ -3087,8 +3102,87 @@
     "strict": false
   },
   {
+    "name": "scene_visibility",
+    "description": "Find blocked intervals and their worst frames along the existing camera path. Returns first-hit blockers without rendering images.",
+    "type": "function",
+    "parameters": {
+      "additionalProperties": false,
+      "properties": {
+        "subject": {
+          "description": "Node or assembly whose silhouette to sample over time.",
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Subject",
+          "type": "string"
+        },
+        "step": {
+          "default": 1,
+          "description": "Stride between samples. Always includes the last frame.",
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Step",
+          "type": "integer"
+        },
+        "grid": {
+          "default": 128,
+          "description": "Rays per side of the grid.",
+          "maximum": 128,
+          "minimum": 16,
+          "title": "Grid",
+          "type": "integer"
+        },
+        "min_visible": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Flag frames below this visibility fraction. Defaults to the subject's positive frame goal or 0.95.",
+          "title": "Min Visible"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "pattern": "^d_[0-9a-f]{24}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Commit number or draft ID. Omit for the current commit.",
+          "title": "Revision"
+        },
+        "detail": {
+          "default": false,
+          "description": "Include the per-frame sample counts and occluders.",
+          "title": "Detail",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "subject"
+      ],
+      "type": "object"
+    },
+    "strict": false
+  },
+  {
     "name": "scene_follow",
-    "description": "Follow an animated subtree and bake camera location, target and orthographic scale. Replaces orbit and existing framing tracks, preserving angles and lens changes. Try commit=false to review.",
+    "description": "Follow an animated subtree. Bake the camera path while preserving lens changes. Set min_visible and max_orbit to find a single angle correction across the shot. Use commit=false for a draft.",
     "type": "function",
     "parameters": {
       "$defs": {
@@ -3208,6 +3302,36 @@
           "minimum": 1,
           "title": "Step",
           "type": "integer"
+        },
+        "min_visible": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Minimum visible silhouette fraction at each sampled frame. Defaults to the subject's frame rule. Set zero to skip visibility.",
+          "title": "Min Visible"
+        },
+        "max_orbit": {
+          "anyOf": [
+            {
+              "maximum": 180,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Up to this many degrees of camera correction across the shot. A single offset is shared by all frames. Defaults to the subject's frame rule.",
+          "title": "Max Orbit"
         },
         "base": {
           "description": "Current numeric head from scene_inspect. Prevents stale writes.",
@@ -3613,6 +3737,21 @@
           ],
           "default": null,
           "title": "End"
+        },
+        "frame": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Compare the evaluated poses at this frame. A still scene holds its only pose. Omit to compare the complete models.",
+          "title": "Frame"
         },
         "view": {
           "anyOf": [

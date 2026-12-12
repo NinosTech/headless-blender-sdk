@@ -74,7 +74,8 @@ const $=id=>document.getElementById(id);
 const data=JSON.parse($("data").textContent),layers=data.layers;
 const format=n=>typeof n==="number"?"Rev "+n:"Draft "+n.slice(2,9);
 const show=(id,text)=>$(id).textContent=text;
-show("title",layers[1].name);document.title=layers[1].name+" · Scene review";
+const title=layers[1].name+(data.frame?" · Frame "+data.frame:"");
+show("title",title);document.title=title+" · Scene review";
 show("percent",(data.changed*100).toFixed(1)+"%");
 show("l",format(layers[0].revision));show("r",format(layers[1].revision));
 document.documentElement.style.setProperty("--ratio",data.size[0]/data.size[1]);
@@ -116,7 +117,7 @@ function inspect(index,name){
   if(key==="Material"&&node.paint){const chip=document.createElement("span");chip.className="swatch";chip.style.background=node.paint;val.prepend(chip)}
   row.append(label,val);dl.append(row);
  }
- $("request").value=JSON.stringify({name:"scene_inspect",arguments:{revision:layer.revision,collection:"nodes",names:[node.name],detail:true}},null,2);
+ $("request").value=JSON.stringify({name:"scene_inspect",arguments:{revision:layer.revision,...(layer.frame?{frame:layer.frame}:{}),collection:"nodes",names:[node.name],detail:true}},null,2);
 }
 $("parts").onchange=()=>inspect(selected,$("parts").value);
 $("request").onclick=()=> $("request").select();

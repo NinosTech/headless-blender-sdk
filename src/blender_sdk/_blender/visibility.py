@@ -48,6 +48,10 @@ def visibility(runtime, subjects, grid=128):
             for obj in hidden:
                 obj.hide_viewport = False
             bpy.context.view_layer.update()
+    return summarize(visible, blockers, grid)
+
+
+def summarize(visible, blockers, grid):
     total = visible + sum(blockers.values())
     return {
         "fraction": visible / total if total else 0.0,
@@ -94,6 +98,13 @@ def _apply(scene, camera):
     bpy.context.view_layer.update()
 
 
+def tilted(axis, basis, angle, phase):
+    """Apply an angular offset in the camera's local tangent plane."""
+    tilt, az = radians(angle), radians(phase)
+    tangent = basis @ Vector((cos(az), sin(az), 0))
+    return axis * cos(tilt) + tangent * sin(tilt)
+
+
 def find_view(runtime, spec):
     """Rank a ring of poses cheaply, then verify and refine promising angles."""
     frame = next(r for r in spec["constraints"] if r["kind"] == "frame")
@@ -112,9 +123,7 @@ def find_view(runtime, spec):
     def candidate(angle, phase):
         # Only orientation is needed for the projection basis. Fit then sets
         # location and target together, keeping the lens and projection type.
-        tilt, az = radians(angle), radians(phase)
-        tangent = basis @ Vector((cos(az), sin(az), 0))
-        direction = axis * cos(tilt) + tangent * sin(tilt)
+        direction = tilted(axis, basis, angle, phase)
         # Fit must always start with the authored clipping planes and
         # orthographic stand-off, independent of the last candidate.
         configure_camera(scene.camera.data, source)

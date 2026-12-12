@@ -131,13 +131,29 @@ A timeline covers integer frames 1 through `end` inclusive, at `fps` frames per 
 
 `orbit` rotates the initial camera-to-target offset around the current target. Its angle starts at zero. It cannot coexist with a camera `location` track. Keep aimed objects away from their targets during the motion.
 
-`worker.follow` uses Blender's evaluated meshes to replace the camera's position, aim and orthographic scale with ordinary timeline data. It preserves the sampled view directions and perspective lens animation. It uses the subject's frame margin when available and otherwise defaults to 8%. The original scene remains unchanged.
+`worker.follow` uses Blender's evaluated meshes to replace the camera's position, aim and orthographic scale with ordinary timeline data. It preserves perspective lens animation and starts with the sampled view directions. It uses the subject's frame margin when available and otherwise defaults to 8%. The original scene remains unchanged.
 
 - `mode="steady"` follows the translation of the subject root, aiming at the initial bounds center plus that translation. A single distance or orthographic scale accommodates every sample. This avoids zoom changes as the subject rotates.
 - `mode="tight"` fits the full subtree separately at each sample. It works well when the subject changes size or moves within a stationary group.
-- `step=1` samples every frame. Larger steps reduce work and linearly interpolate between samples, including the final frame. Unsampled frames can stray outside the requested border. Tracking fits geometry, including hidden surfaces. It does not search for unobstructed views or enforce minimum fill. Recompute the shot when the subject motion changes.
+- `step=1` samples every frame. Larger steps reduce work and linearly interpolate between samples, including the final frame. Unsampled frames can stray outside the requested border. Tracking fits geometry, including hidden surfaces. A fixed distance can leave a small subject below its minimum fill. Recompute the shot when the subject motion changes.
 
 `worker.storyboard` defaults to six evenly spaced frames, or one per frame on shorter clips. Request up to twelve in increasing order. The focus controls measurements while the authored camera path stays intact. Each row includes the frame, time in seconds, first-hit image coverage, visible box, brightness and warnings. Pass `checks=True` to include unmet constraints on the selected frames. Normal measure, repair and guarded tool export operate on frame 1. Call `worker.check(scene.at(frame))` to inspect a particular pose.
+
+### Visibility across a shot
+
+`worker.visibility(scene, "Product", min_visible=0.95)` samples the existing path without rendering. The report includes `frames`, `worst` and contiguous failing `intervals` with the worst sample in each interval. The visibility fraction counts first hits on the subject relative to the silhouette it would have in isolation. This measures occlusion within the image. A cropped subject can still score 100%. Check framing separately.
+
+```python
+plan = worker.plan_shot(scene, "Product", min_visible=0.95, max_orbit=35)
+if plan.ok:
+    shot = plan.scene
+else:
+    print(plan.reason, plan.report["search"]["initial"])
+```
+
+`worker.plan_shot` and `worker.follow` inherit a matching `Frame` rule's visibility target and angular budget. Use `min_visible=0` to skip visibility. With a positive target, a zero angular budget checks the fitted path at its authored angles. A positive budget permits one correction in the camera's local view directions over the entire path. The solver tries increasing angular offsets. It probes blocked frames at low resolution and tests candidate paths on a 128 × 128 grid at each selected frame. It tries at most 24 full paths. A bounded search can miss a feasible path, especially when different frames require different corrections.
+
+On failure, `plan_shot` returns the original scene and a diagnostic report, while `follow` raises `ValueError`. On success, `plan.report["search"]["worst"]` records the lowest visible fraction across the sampled path when visibility was requested. Samples treat surfaces as opaque and require at least 16 rays on the isolated subject. Both visibility and tracking include the final frame. Only sampled frames are covered.
 
 ## Measure and repair
 

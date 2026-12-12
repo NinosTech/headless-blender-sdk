@@ -13,12 +13,16 @@ def _url(png: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
 
 
-def _layer(version: Revision | Draft, preview: Preview) -> Record:
+def _layer(version: Revision | Draft, preview: Preview, frame: int | None) -> Record:
     scene = version.scene
+    sample = frame if scene.timeline else None
+    if sample is not None:
+        scene = scene.at(sample)
     materials = {m.name: m.color for m in scene.materials}
     visible = preview.report["visible"]
     return {
         "revision": version.number,
+        "frame": sample,
         "name": scene.name,
         "image": _url(preview.image),
         "mask": _url(preview.mask),
@@ -47,10 +51,13 @@ def write_review(
     start: Revision | Draft,
     end: Revision | Draft,
     metrics: Record,
+    *,
+    frame: int | None = None,
 ) -> Path:
     template = Path(__file__).with_name("review.html").read_text(encoding="utf-8")
     data = {
-        "layers": [_layer(start, before), _layer(end, after)],
+        "layers": [_layer(start, before, frame), _layer(end, after, frame)],
+        "frame": frame,
         "difference": _url((directory / "difference.png").read_bytes()),
         "changed": metrics["changed_fraction"],
         "size": metrics["size"],
