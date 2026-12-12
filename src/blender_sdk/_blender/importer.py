@@ -8,6 +8,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+from .paths import replace_path
 from .vision import coordinates
 
 
@@ -66,14 +67,11 @@ def _freeze_images(warnings):
                 image.pack()
             except RuntimeError:
                 warnings.add("A source image could not be packed")
-                continue
-        if image.packed_file:
-            suffix = Path(image.filepath).suffix
-            image.filepath_raw = (
-                "//textures/" + bpy.path.clean_name(image.name) + suffix
-            )
-            for packed in image.packed_files:
-                packed.filepath = image.filepath_raw
+        suffix = Path(image.filepath).suffix
+        relative = "//textures/" + bpy.path.clean_name(image.name) + suffix
+        replace_path(image, "filepath_raw", relative)
+        for packed in image.packed_files:
+            replace_path(packed, "filepath", relative)
 
 
 def snapshot(folder):

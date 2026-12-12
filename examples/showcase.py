@@ -227,6 +227,7 @@ def run(folder: Path, motion: bool = False) -> None:
             else ("png", "blend", "glb"),
         )
         print(out.artifacts["mp4" if motion else "png"])
+        print(out.pack())
 
 
 if __name__ == "__main__":

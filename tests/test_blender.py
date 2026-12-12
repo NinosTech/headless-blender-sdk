@@ -103,6 +103,7 @@ def test_compile_and_reopen(tmp_path, monkeypatch):
     png = (folder / "scene.png").read_bytes()
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     assert b".blender-" not in png
+    assert b"tEXtDate" not in png and b"tEXtRenderTime" not in png
     assert struct.unpack(">II", png[16:24]) == (112, 80)
     glb = (folder / "scene.glb").read_bytes()
     magic, version, size, n, kind = struct.unpack("<4sIII4s", glb[:20])

@@ -2,7 +2,9 @@
 
 import os
 import shutil
+import subprocess
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -86,6 +88,49 @@ def test_asset_roundtrip_and_agent_edits(tmp_path):
         tools.session.measure(project.read().scene)
         out = tools.session.build(draft.scene, tmp_path / "export", formats=("blend",))
         assert out.manifest["sync"]["meshes_built"] == 0
+    (out.directory / "unrelated.log").write_text("local debugging")
+    with ZipFile(out.pack()) as bundle:
+        assert set(bundle.namelist()) == {
+            "scene.json",
+            "manifest.json",
+            "scene.blend",
+            f"assets/{asset.id}/asset.json",
+            f"assets/{asset.id}/meshes.blend",
+        }
+        assert Scene.model_validate_json(bundle.read("scene.json")) == draft.scene
+    with pytest.raises(FileExistsError):
+        out.pack()
+    # Reopen the native file to inspect saved UI state and append provenance.
+    check = """
+import bpy
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        for space in area.spaces:
+            if space.type == "FILE_BROWSER" and space.params:
+                assert space.params.directory == b"//", space.params.directory
+for item in bpy.data.materials:
+    ref = item.library_weak_reference
+    if ref:
+        assert ref.filepath.startswith("//assets/"), ref.filepath
+"""
+    process = subprocess.run(
+        [
+            os.getenv("BLENDER_BIN", "blender"),
+            "-b",
+            "--factory-startup",
+            "--disable-autoexec",
+            str(out.artifacts["blend"]),
+            "--python-exit-code",
+            "1",
+            "--python-expr",
+            check,
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=45,
+    )
+    assert process.returncode == 0, process.stdout + process.stderr
     copied = tmp_path / "restored"
     assert (
         main(["init", str(out.directory / "scene.json"), "--project", str(copied)]) == 0
@@ -96,3 +141,7 @@ def test_asset_roundtrip_and_agent_edits(tmp_path):
     (library.directory / asset.id / "meshes.blend").write_bytes(b"changed")
     with pytest.raises(ValueError, match="content check"):
         library.get(asset.id, verify=True)
+    bad_zip = tmp_path / "changed.zip"
+    with pytest.raises(ValueError, match="changed since"):
+        out.pack(bad_zip)
+    assert not bad_zip.exists()

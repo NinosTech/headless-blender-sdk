@@ -585,6 +585,7 @@ class Toolbox:
                 "directory": str(result.directory),
                 "artifacts": {k: str(v) for k, v in result.artifacts.items()},
                 "sync": result.manifest["sync"],
+                **({"archive": str(result.pack())} if q.archive else {}),
                 **(
                     {"animation": result.manifest["animation"]}
                     if scene.timeline

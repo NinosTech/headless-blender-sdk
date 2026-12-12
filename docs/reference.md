@@ -198,6 +198,12 @@ Object masks sample the nearest surface on a grid. Thin, hidden and transparent 
 | `scene.mp4` | Silent H.264 video rendered by Blender. Requires a timeline, even image dimensions and FFmpeg support in Blender. |
 | `assets/<id>/` | A referenced `meshes.blend` and `asset.json` for rebuilding the model |
 
+### Transfer a build
+
+Pass `--archive` to `blender-sdk build`, request `archive=true` with `scene_export` or call `output.pack()` on a Python `BuildResult`. The default destination is `scene.zip` inside the build. `output.pack("delivery.zip")` writes a new file at a host-selected path. Packing checks each artifact and mesh file against its digest and excludes unrelated files, drafts, the history database and logs. Unzip the archive and run `blender-sdk init scene.json --project build/copy` to resume editing.
+
+Blender's default file-browser folder is reset before saving. Appended mesh-library references use project-relative paths. PNGs omit text and EXIF stamps. These measures do not remove the scene brief, artist-supplied names, texture contents or other metadata embedded in source assets. Check that you can share the full referenced bundles.
+
 A build stages files beside its destination and publishes the directory after success. Existing destinations are refused. Catch `pydantic.ValidationError` for model errors, `BuildError` for worker errors, `Conflict` for stale writes and `OSError` for filesystem failures. See the [agent guide](agents.md) for tool-level errors and operating limits.
 
 ## Development

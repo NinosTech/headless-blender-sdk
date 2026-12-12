@@ -57,6 +57,9 @@ def _parser() -> argparse.ArgumentParser:
     for command in (validate, build, init):
         command.add_argument("scene", help="input JSON path, or - for stdin")
     build.add_argument("--out", required=True, help="new directory to publish")
+    build.add_argument(
+        "--archive", action="store_true", help="also package the build as scene.zip"
+    )
     build.add_argument("--formats", nargs="+", choices=FORMATS, default=["blend"])
     for sub in (build, call, server, register):
         sub.add_argument(
@@ -142,6 +145,8 @@ def main(argv: list[str] | None = None) -> int:
             result = Blender(args.blender, args.timeout, args.threads, library).build(
                 scene, args.out, formats=args.formats
             )
+            if args.archive:
+                response["archive"] = str(result.pack())
             response.update(
                 directory=str(result.directory),
                 artifacts={k: str(v) for k, v in result.artifacts.items()},

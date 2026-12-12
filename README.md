@@ -25,7 +25,7 @@ uv run --locked blender-sdk validate examples/minimal.json
 uv run --locked blender-sdk build examples/forest.json --out build/camera --formats blend png glb
 ```
 
-Every build writes to a **new directory**. It includes a normalized `scene.json` and a `manifest.json` with evaluated mesh counts, bounds, projections, hashes and worker statistics. The Blender project embeds a snapshot of the source JSON.
+Every build writes to a **new directory**. It includes a normalized `scene.json` and a `manifest.json` with evaluated mesh counts, bounds, projections, hashes and worker statistics. The Blender project embeds a snapshot of the source JSON. Add `--archive` to create `scene.zip` in the output directory, or use `archive=true` with `scene_export`. Only the model, manifest, requested outputs and referenced mesh bundles go into the ZIP.
 
 With pip, install from the checkout using `python -m pip install '.[mcp]'` in a virtual environment. Omit `uv run --locked` when using the installed command. Use `python -m pip install .` for the SDK without the MCP server.
 
@@ -51,7 +51,7 @@ uv run --locked python examples/showcase.py build/editions --motion
 
 The example imports the camera GLB once, places two copies, changes selected material slots and seats each product on a different surface. It animates the products, camera and rim light. One call to `session.follow(scene, "Cameras")` fits the camera path to both products across all 96 frames.
 
-Open `build/editions/review/storyboard.png` to see six moments from the shot. The `export/` directory contains an editable Blender project, a GLB with transform animation, an MP4, a still and the model with its asset library. Omit `--motion` for a still scene. For video, use a Blender build with FFmpeg and H.264 support.
+Open `build/editions/review/storyboard.png` to see six moments from the shot. The `export/` directory contains an editable Blender project, a GLB with transform animation, an MP4, a still and the model with its asset library. Use `export/scene.zip` to transfer the project. Omit `--motion` for a still scene. For video, use a Blender build with FFmpeg and H.264 support.
 
 ## Repair contact and blocked views
 

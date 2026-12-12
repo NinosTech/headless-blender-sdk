@@ -3735,6 +3735,12 @@
           "default": true,
           "title": "Require Constraints",
           "type": "boolean"
+        },
+        "archive": {
+          "default": false,
+          "description": "Also create a ZIP with this model, full referenced mesh bundles, selected outputs and manifest. Excludes project history.",
+          "title": "Archive",
+          "type": "boolean"
         }
       },
       "type": "object"

@@ -111,7 +111,7 @@ Use `scene_edit` to create a draft shot. The authored transforms are frame 1.
 2. Call `scene_storyboard` with `{"revision":"TRACKED_ID","frames":[1,18,36,54,72],"checks":true}`. A warm-colored marker indicates warnings or unmet constraints. Inspect the corresponding row in `frames`.
 3. For a closer look, pass `frame` and the same `revision` to `scene_preview`, `scene_pick` or `scene_measure`. Use `view.fit=false` with a focus to preserve the camera move.
 4. Read part of a long track using `scene_inspect` with `{"revision":"TRACKED_ID","collection":"timeline","names":["Camera"],"channel":"location","offset":30,"limit":5}`. Adjust a single key with `{"op":"key","object":"Product","channel":"rotation","frame":36,"value":[0,0,18]}` in an edit batch. Reapply tracking after changing the subject path.
-5. Promote the chosen draft with `scene_accept`. Call `scene_export` with `{"formats":["blend","glb","png","mp4"]}`. Increase the host's `--timeout` for long renders.
+5. Promote the chosen draft with `scene_accept`. Call `scene_export` with `{"formats":["blend","glb","png","mp4"],"archive":true}`. The `archive` field in the reply points to the ZIP. Increase the host's `--timeout` for long renders.
 
 ## Ask for measured contact and visibility
 

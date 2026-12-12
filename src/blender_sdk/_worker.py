@@ -10,6 +10,7 @@ import bpy
 # Blender runs --python as a file rather than importing the installed SDK.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _blender.animation import animated, video
+from _blender.paths import clean_png, localize_append_paths, reset_browser_paths
 from _blender.scene import Runtime
 from _blender.support import measure_supports
 from _blender.tracking import follow
@@ -24,6 +25,8 @@ def require_finished(status):
 
 def export(folder, formats, source, timeline):
     if "blend" in formats:
+        reset_browser_paths()
+        localize_append_paths()
         snapshot = bpy.data.texts.new("scene.json")
         snapshot.write(source)
         snapshot.use_fake_user = True
@@ -65,6 +68,7 @@ def export(folder, formats, source, timeline):
     if "png" in formats:
         bpy.context.scene.render.filepath = str(folder / "scene.png")
         require_finished(bpy.ops.render.render(write_still=True))
+        clean_png(folder / "scene.png")
 
 
 def execute(runtime, folder, action, formats=(), options=None):

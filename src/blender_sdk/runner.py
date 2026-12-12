@@ -6,13 +6,14 @@ import math
 import os
 import shutil
 import subprocess
+import zipfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING, Any, Literal
 
-from .assets import AssetLibrary, stage_assets
+from .assets import AssetLibrary, resolve_assets, stage_assets
 from .model import Scene
 
 if TYPE_CHECKING:
@@ -37,6 +38,66 @@ class BuildResult:
             key: self.directory / meta["file"]
             for key, meta in self.manifest["artifacts"].items()
         }
+
+    def pack(self, destination: str | Path | None = None) -> Path:
+        """Archive this build and its referenced assets, excluding all other files."""
+        path = (
+            Path(destination)
+            if destination is not None
+            else self.directory / "scene.zip"
+        )
+        scene = Scene.load(self.directory / "scene.json")
+        if scene.digest != self.manifest["model_sha256"]:
+            raise ValueError("scene.json has changed since this build")
+        files: dict[str, str] = {}
+        for fmt, meta in self.manifest["artifacts"].items():
+            if fmt not in FORMATS or meta["file"] != f"scene.{fmt}":
+                raise ValueError("unexpected artifact in manifest")
+            files[meta["file"]] = meta["sha256"]
+        assets = resolve_assets(scene, AssetLibrary(self.directory / "assets"))
+        for key, asset in assets.items():
+            files[f"assets/{key}/meshes.blend"] = asset.mesh_sha256
+        path.parent.mkdir(parents=True, exist_ok=True)
+        dest = path.open("xb")
+        try:
+            with dest, zipfile.ZipFile(dest, mode="w") as archive:
+                # Supply normalized records directly, without source timestamps
+                # or filesystem permissions from the host.
+                archive.writestr(_entry("scene.json"), scene.to_json())
+                archive.writestr(
+                    _entry("manifest.json"),
+                    json.dumps(self.manifest, sort_keys=True, indent=2, allow_nan=False)
+                    + "\n",
+                )
+                for key, asset in sorted(assets.items()):
+                    archive.writestr(
+                        _entry(f"assets/{key}/asset.json"),
+                        asset.model_dump_json(indent=2) + "\n",
+                    )
+                for name, digest in sorted(files.items()):
+                    source = self.directory / name
+                    info = _entry(name)
+                    info.file_size = source.stat().st_size
+                    actual = hashlib.sha256()
+                    with source.open("rb") as stream, archive.open(info, "w") as out:
+                        while block := stream.read(1024 * 1024):
+                            actual.update(block)
+                            out.write(block)
+                    if actual.hexdigest() != digest:
+                        raise ValueError(f"{name} has changed since this build")
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
+        return path
+
+
+def _entry(name: str) -> zipfile.ZipInfo:
+    entry = zipfile.ZipInfo(name)
+    entry.create_system = 3
+    entry.external_attr = 0o100644 << 16
+    if name.endswith((".json", ".glb")):
+        entry.compress_type = zipfile.ZIP_DEFLATED
+    return entry
 
 
 @dataclass(frozen=True)

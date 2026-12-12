@@ -261,6 +261,10 @@ class Export(Read):
         default=("blend", "png"), min_length=1, max_length=4
     )
     require_constraints: Flag = True
+    archive: Flag = Field(
+        default=False,
+        description="Also create a ZIP with this model, full referenced mesh bundles, selected outputs and manifest. Excludes project history.",
+    )
 
 
 TOOLS: dict[str, type[Model]] = {

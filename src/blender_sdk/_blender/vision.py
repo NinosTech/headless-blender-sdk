@@ -4,6 +4,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+from .paths import clean_png
 from .scene import aim, configure_camera
 
 DIRECTIONS = {
@@ -266,6 +267,7 @@ def vision(runtime, spec, options, folder):
         scene.render.filepath = str(folder / "preview.png")
         if "FINISHED" not in bpy.ops.render.render(write_still=True):
             raise RuntimeError("preview render failed")
+        clean_png(folder / "preview.png")
     if options["isolate"]:
         for obj in runtime.objects.values():
             obj.hide_viewport = False
