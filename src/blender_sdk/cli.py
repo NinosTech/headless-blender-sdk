@@ -9,6 +9,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from .assets import AssetLibrary
 from .commands import catalog
 from .model import Scene
 from .project import Project
@@ -24,8 +25,24 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("schema", help="emit JSON Schema for scene files")
     validate = commands.add_parser("validate", help="check a model without Blender")
     build = commands.add_parser("build", help="compile a scene in background mode")
+    register = commands.add_parser(
+        "import", help="register a trusted static GLB, Blender, OBJ, PLY or STL asset"
+    )
+    register.add_argument("source", help="local asset file chosen by the host")
+    register.add_argument("--name", help="public label in the asset catalog")
+    register.add_argument(
+        "--collection", help="select a collection from a Blender file"
+    )
+    register.add_argument(
+        "--frame", type=int, help="snapshot frame for animated sources"
+    )
     init = commands.add_parser("init", help="start a project from a scene JSON file")
     init.add_argument("--message", default="Initial scene")
+    for sub in (build, init):
+        sub.add_argument(
+            "--assets",
+            help="trusted asset library directory (defaults to assets beside scene JSON)",
+        )
     tools = commands.add_parser("tools", help="print the JSON tool catalog")
     tools.add_argument("--format", choices=("mcp", "functions"), default="mcp")
     call = commands.add_parser("call", help="execute a project tool")
@@ -35,13 +52,13 @@ def _parser() -> argparse.ArgumentParser:
     source.add_argument("--args", help="JSON argument path, or - for stdin")
     server = commands.add_parser("serve", help="start a local stdio tool server")
     server.add_argument("--transport", choices=("mcp", "jsonl"), default="mcp")
-    for sub in (call, init, server):
+    for sub in (call, init, server, register):
         sub.add_argument("--project", required=True, help="project directory")
     for command in (validate, build, init):
         command.add_argument("scene", help="input JSON path, or - for stdin")
     build.add_argument("--out", required=True, help="new directory to publish")
     build.add_argument("--formats", nargs="+", choices=FORMATS, default=["blend"])
-    for sub in (build, call, server):
+    for sub in (build, call, server, register):
         sub.add_argument(
             "--threads", type=int, default=0, help="Blender threads (0 for auto)"
         )
@@ -62,6 +79,16 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "tools":
             print(json.dumps(catalog(functions=args.format == "functions"), indent=2))
+            return 0
+        if args.command == "import":
+            imported = Project(args.project).assets.import_file(
+                args.source,
+                name=args.name,
+                collection=args.collection,
+                frame=args.frame,
+                blender=Blender(args.blender, args.timeout, args.threads),
+            )
+            print(json.dumps(imported.summary(), allow_nan=False))
             return 0
         if args.command in ("call", "serve"):
             with Toolbox(
@@ -104,10 +131,15 @@ def main(argv: list[str] | None = None) -> int:
         }
         if args.command == "init":
             project = Project(args.project)
+            source_library = AssetLibrary(
+                args.assets or Path(args.scene).parent / "assets"
+            )
+            project.assets.include(scene, source_library)
             version = project.commit(scene, base=0, message=args.message)
             response.update(project=str(project.directory), revision=version.number)
         if args.command == "build":
-            result = Blender(args.blender, args.timeout, args.threads).build(
+            library = AssetLibrary(args.assets or Path(args.scene).parent / "assets")
+            result = Blender(args.blender, args.timeout, args.threads, library).build(
                 scene, args.out, formats=args.formats
             )
             response.update(

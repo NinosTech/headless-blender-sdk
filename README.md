@@ -1,8 +1,8 @@
 # Headless Blender SDK
 
-Give an AI agent a Blender scene it can **edit, render, inspect and repair**. Describe the scene in Python or JSON. Blender runs in the background and returns editable files, images and measurements.
+Build a scene from Python or JSON, bring in a real model, and give an AI agent named parts it can **edit, position, animate and render**. Blender runs in the background. Each change can be reviewed as a draft before it becomes a revision.
 
-The SDK includes 14 tools for MCP and function-calling clients. You can also use it from Python or the command line with no AI service, account or API key.
+The SDK includes 18 tools for MCP and function-calling clients. You can also use it from Python or the command line with no AI service, account or API key.
 
 | Initial shot | After position, framing and exposure repair | Reviewed material and lens edits |
 | --- | --- | --- |
@@ -39,6 +39,20 @@ This [scripted demonstration](examples/studio.py) starts with a poorly framed ca
 
 Open `build/studio/review.html` for the comparison. The project also contains the call log, revisions, renders and exports. Use a new directory to rerun the demonstration.
 
+## Import a model and direct a shot
+
+[![Six frames of the two camera finishes on studio turntables](docs/storyboard.png)](docs/twin-editions.mp4)
+
+[Watch the four-second loop](https://github.com/NinosTech/headless-blender-sdk/raw/refs/heads/main/docs/twin-editions.mp4) · [Read the example](examples/showcase.py) · [See the agent requests](docs/agents.md#direct-a-shot)
+
+```sh
+uv run --locked python examples/showcase.py build/editions --motion
+```
+
+The example imports the camera GLB once, places two copies, changes selected material slots and seats each product on a different surface. It animates the products, camera and rim light. One call to `session.follow(scene, "Cameras")` fits the camera path to both products across all 96 frames.
+
+Open `build/editions/review/storyboard.png` to see six moments from the shot. The `export/` directory contains an editable Blender project, a GLB with transform animation, an MP4, a still and the model with its asset library. Omit `--motion` for a still scene. For video, use a Blender build with FFmpeg and H.264 support.
+
 ## Repair contact and blocked views
 
 | Foreground vase | After a camera-only repair |
@@ -63,7 +77,7 @@ Start a local MCP server over stdio using
 uv run --locked --extra mcp blender-sdk serve --project build/my-project
 ```
 
-The host chooses a project directory. An agent can read a brief, inspect named parts, try alternative drafts, render multiple views, pick surfaces by pixel, measure geometry, solve constraints and restore earlier commits. Tool arguments cannot run Python scripts or set arbitrary output paths.
+The host chooses a project directory and imports trusted files. An agent can search the asset library by name, place a copy by ID, try alternative finishes, pick a surface at a particular frame and review a complete shot as one image. Tool arguments cannot run Python scripts or set arbitrary file paths.
 
 See the [client setup and example requests](docs/agents.md), [MCP tool schemas](tools.json) and [function definitions](functions.json). The server does not call a model itself.
 
@@ -92,7 +106,9 @@ Model validation and revision history work without Blender. A session keeps one 
 
 ## Scope
 
-This release builds static scenes. It supports primitives, indexed meshes, extrusion, lathe profiles, tube paths, Boolean solids, materials, lighting and cameras. It does not import arbitrary Blender projects, animate objects or sync manual edits back into the JSON. Framing checks, surface samples and brightness targets help catch specific problems. They cannot judge artistic quality.
+Build geometry from primitives, indexed meshes, extrusions, lathe profiles, tube paths and Boolean solids. Import GLB, Blender, OBJ, PLY or STL files as evaluated mesh snapshots. Source rigs and animation are frozen at the selected frame. New SDK tracks drive transforms, camera aim, orbit, lens, orthographic scale and light power. Manual edits in Blender do not sync back into the JSON.
+
+Use trusted inputs and review exports before sharing. The build directory includes the complete mesh bundles referenced by the scene, including parts you may have removed from a particular placement.
 
 See the [model and execution reference](docs/reference.md) and [JSON Schema](scene.schema.json).
 

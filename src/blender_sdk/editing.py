@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal, TypeAlias
 
 from pydantic import Field, TypeAdapter
 
-from .model import Model, Name, Number, Scene, Size, Vec3
+from .model import Channel, Model, Name, Number, Scene, Size, Timeline, Track, Vec3
 
 Record: TypeAlias = dict[str, Any]
 Collection = Literal["nodes", "materials", "lights", "constraints"]
@@ -54,12 +54,53 @@ class Configure(Model):
     changes: Changes
 
 
+class Animate(Model):
+    """Set a timeline, or supply null to return to a still scene."""
+
+    op: Literal["animate"]
+    timeline: Timeline | None
+
+
+class KeyTrack(Model):
+    """Insert or replace one track by object and channel. The timeline must already exist."""
+
+    op: Literal["track"]
+    track: Track
+
+
+class Untrack(Model):
+    """Remove one animated channel. Removing the last track restores a still scene."""
+
+    op: Literal["untrack"]
+    object: Name
+    channel: Channel
+
+
+class SetKey(Model):
+    """Insert or change a single key on an existing timeline. Null deletes that key."""
+
+    op: Literal["key"]
+    object: Name
+    channel: Channel
+    frame: int = Field(strict=True, ge=2, le=10000)
+    value: Vec3 | Number | None
+
+
 class Tagged(Model):
     """Apply the same field changes to all nodes with an exact tag."""
 
     op: Literal["tagged"]
     tag: Name
     changes: Changes
+
+
+class Repaint(Model):
+    """Replace a material by name within one subtree. Null restores matching imported slots."""
+
+    op: Literal["repaint"]
+    root: Name
+    source: str = Field(min_length=1, max_length=255)
+    material: Name | None
 
 
 class Transform(Model):
@@ -107,7 +148,12 @@ Operation = Annotated[
     | Configure
     | Transform
     | Duplicate
+    | Animate
+    | KeyTrack
+    | SetKey
+    | Untrack
     | Tagged
+    | Repaint
     | Splice,
     Field(discriminator="op"),
 ]
@@ -136,6 +182,8 @@ def subtree(nodes: dict[str, Record], name: str) -> list[str]:
 def _merge(item: Record, changes: Record) -> None:
     if "name" in changes:
         raise ValueError("use rename to change a collection element's name")
+    if changes.get("material") and "slot_overrides" not in changes:
+        item.pop("slot_overrides", None)
     for key, value in changes.items():
         old = item.get(key)
         if (
@@ -249,8 +297,15 @@ class _Draft:
             if op.collection in ("nodes", "materials"):
                 field = "parent" if op.collection == "nodes" else "material"
                 for node in self.nodes.values():
+                    if op.collection == "materials" and node.get("slot_overrides"):
+                        node["slot_overrides"] = [
+                            op.to if slot == op.name else slot
+                            for slot in node["slot_overrides"]
+                        ]
                     if node.get(field) == op.name:
                         node[field] = op.to
+            if op.collection in ("nodes", "lights"):
+                self._retarget(op.name, op.to)
             if op.collection == "nodes":
                 for rule in self.rules.values():
                     for ref in ("subject", "target"):
@@ -262,11 +317,87 @@ class _Draft:
             deleted = set(subtree(self.nodes, op.name))
             for key in deleted:
                 del self.nodes[key]
+            if timeline := self.model.get("timeline"):
+                timeline["tracks"] = [
+                    t for t in timeline["tracks"] if t["object"] not in deleted
+                ]
+                if not timeline["tracks"]:
+                    self.model.pop("timeline")
             for key, rule in list(self.rules.items()):
                 if rule.get("subject") in deleted or rule.get("target") in deleted:
                     del self.rules[key]
         else:
             del table[op.name]
+
+    def _retarget(self, old: str, new: str) -> None:
+        for track in self.model.get("timeline", {}).get("tracks", ()):
+            if track["object"] == old:
+                track["object"] = new
+
+    def _track(self, op: KeyTrack | SetKey | Untrack) -> None:
+        if "timeline" not in self.model:
+            raise ValueError(
+                "set a timeline using animate before editing individual tracks"
+            )
+        tracks: list[Record] = self.model["timeline"]["tracks"]
+        ref = op.track if isinstance(op, KeyTrack) else op
+        current = next(
+            (
+                t
+                for t in tracks
+                if (t["object"], t["channel"]) == (ref.object, ref.channel)
+            ),
+            None,
+        )
+        if isinstance(op, KeyTrack):
+            track = op.track.model_dump(mode="json")
+            if current is None:
+                tracks.append(track)
+            else:
+                current.update(track)
+            return
+        if current is None:
+            if isinstance(op, Untrack) or op.value is None:
+                raise ValueError(f"no {op.channel} track on {op.object!r}")
+            current = {"object": op.object, "channel": op.channel, "keys": []}
+            tracks.append(current)
+        if isinstance(op, SetKey):
+            keys = {k["frame"]: k for k in current["keys"]}
+            if op.value is None:
+                if not keys.pop(op.frame, None):
+                    raise ValueError(f"no key at frame {op.frame}")
+            else:
+                keys[op.frame] = {"frame": op.frame, "value": op.value}
+            current["keys"] = [keys[f] for f in sorted(keys)]
+            if keys:
+                return
+        tracks.remove(current)
+        if not tracks:
+            self.model.pop("timeline")
+
+    def _repaint(self, op: Repaint) -> None:
+        matched = False
+        for key in subtree(self.nodes, op.root):
+            node = self.nodes[key]
+            if node.get("material"):
+                if node["material"] == op.source:
+                    node["material"] = op.material
+                    matched = True
+                continue
+            slots = (node.get("geometry") or {}).get("slots", ())
+            if not slots:
+                continue
+            overrides = list(node.get("slot_overrides") or [None] * len(slots))
+            for i, original in enumerate(slots):
+                if (overrides[i] or original) == op.source:
+                    overrides[i] = op.material
+                    matched = True
+            if any(overrides):
+                node["slot_overrides"] = overrides
+            else:
+                node.pop("slot_overrides", None)
+        if not matched:
+            raise ValueError(f"no material {op.source!r} under {op.root!r}")
 
     def apply(self, op: Operation) -> None:
         if isinstance(op, Add):
@@ -279,7 +410,18 @@ class _Draft:
                     raise ValueError("set scene accepts only name and brief")
                 self.model.update(op.changes)
             else:
+                if op.field == "camera" and "name" in op.changes:
+                    self._retarget(self.model["camera"]["name"], op.changes["name"])
                 self.model[op.field].update(op.changes)
+        elif isinstance(op, Animate):
+            if op.timeline:
+                self.model["timeline"] = op.timeline.model_dump(mode="json")
+            else:
+                self.model.pop("timeline", None)
+        elif isinstance(op, (KeyTrack, SetKey, Untrack)):
+            self._track(op)
+        elif isinstance(op, Repaint):
+            self._repaint(op)
         elif isinstance(op, Tagged):
             matched = [n for n in self.nodes.values() if op.tag in n.get("tags", ())]
             if not matched:
@@ -367,6 +509,30 @@ def diff(before: Scene, after: Scene) -> Record:
             result[key] = {"added": added, "removed": removed, "changed": changed}
         elif list(old) != list(new):
             result[key] = {"reordered": True}
+    old_time, new_time = a.pop("timeline", {}), b.pop("timeline", {})
+    if old_time != new_time:
+        old_tracks = {
+            (t["object"], t["channel"]): t for t in old_time.pop("tracks", ())
+        }
+        new_tracks = {
+            (t["object"], t["channel"]): t for t in new_time.pop("tracks", ())
+        }
+        result["timeline"] = {
+            "settings": _fields(old_time, new_time),
+            "tracks": [
+                {
+                    "object": key[0],
+                    "channel": key[1],
+                    "change": "added"
+                    if key not in old_tracks
+                    else "removed"
+                    if key not in new_tracks
+                    else "changed",
+                }
+                for key in sorted(old_tracks.keys() | new_tracks.keys())
+                if old_tracks.get(key) != new_tracks.get(key)
+            ],
+        }
     if a != b:
         result["settings"] = _fields(a, b)
     return result

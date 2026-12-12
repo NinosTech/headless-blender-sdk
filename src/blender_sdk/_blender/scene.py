@@ -117,11 +117,35 @@ class Runtime:
         self.previous_lights = {}
         self.previous_camera = None
 
-    def sync(self, spec):
+        self.parts = {}
+
+    def _assets(self, nodes, folder):
+        requested = {}
+        for node in nodes.values():
+            geo = node["geometry"]
+            if geo and geo["kind"] == "asset":
+                requested.setdefault(geo["asset"], set()).add(geo["part"])
+        for key, parts in list(self.parts.items()):
+            for index in list(parts):
+                if index not in requested.get(key, ()):
+                    bpy.data.meshes.remove(parts.pop(index))
+            if not parts:
+                del self.parts[key]
+        if requested:
+            from .importer import load_parts
+
+            for key, ids in requested.items():
+                existing = self.parts.setdefault(key, {})
+                fresh = sorted(ids - existing.keys())
+                if fresh:
+                    existing.update(load_parts(folder, key, fresh))
+
+    def sync(self, spec, folder):
         scene = self.scene
         scene.name = spec["name"]
         configure(scene, spec["render"])
         nodes = {n["name"]: n for n in spec["nodes"]}
+        self._assets(nodes, folder)
         materials = {m["name"]: m for m in spec["materials"]}
         lights = {light["name"]: light for light in spec["lights"]}
         cam = spec["camera"]
@@ -162,8 +186,14 @@ class Runtime:
             rebuild = node["geometry"] and (
                 not old or node["geometry"] != old["geometry"]
             )
+            geo = node["geometry"]
+            asset = geo and geo["kind"] == "asset"
             if rebuild:
-                data = geometry(name, node["geometry"])
+                if asset:
+                    data = self.parts[geo["asset"]][geo["part"]].copy()
+                    data.name = name
+                else:
+                    data = geometry(name, geo)
                 stats["meshes_built"] += 1
             if not old:
                 obj = link(scene, node, data if rebuild else None)
@@ -180,13 +210,44 @@ class Runtime:
             obj.scale = node["scale"]
             obj["sdk_tags"] = node.get("tags", []) if node.get("tags") else ""
             if node["geometry"]:
-                if rebuild or old["material"] != node["material"]:
-                    obj.data.materials.clear()
-                    if node["material"]:
-                        obj.data.materials.append(self.materials[node["material"]])
+                if (
+                    rebuild
+                    or old["material"] != node["material"]
+                    or old.get("slot_overrides") != node.get("slot_overrides")
+                ):
+                    if asset:
+                        original = self.parts[geo["asset"]][geo["part"]]
+                        if node["material"]:
+                            override = self.materials[node["material"]]
+                            if not obj.data.materials:
+                                obj.data.materials.append(override)
+                            for i in range(len(obj.data.materials)):
+                                obj.data.materials[i] = override
+                        elif not original.materials:
+                            obj.data.materials.clear()
+                        elif node.get("slot_overrides") or not rebuild:
+                            overrides = node.get("slot_overrides")
+                            for i, slot in enumerate(original.materials):
+                                obj.data.materials[i] = (
+                                    self.materials[overrides[i]]
+                                    if overrides and overrides[i]
+                                    else slot
+                                )
+                    else:
+                        obj.data.materials.clear()
+                        if node["material"]:
+                            obj.data.materials.append(self.materials[node["material"]])
                 if rebuild or old["smooth"] != node["smooth"]:
-                    for face in obj.data.polygons:
-                        face.use_smooth = node["smooth"]
+                    if asset and not node["smooth"]:
+                        if not rebuild:
+                            original = self.parts[geo["asset"]][geo["part"]]
+                            for face, base in zip(
+                                obj.data.polygons, original.polygons, strict=True
+                            ):
+                                face.use_smooth = base.use_smooth
+                    else:
+                        for face in obj.data.polygons:
+                            face.use_smooth = node["smooth"]
                 if rebuild or old["bevel"] != node["bevel"]:
                     _modifiers(obj, node)
         # Break obsolete links before attaching any new ones. A valid reparent can

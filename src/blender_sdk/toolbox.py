@@ -5,17 +5,19 @@ import math
 import sqlite3
 import uuid
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Self
 
 from pydantic import ValidationError
 
 from . import commands as cmd
+from .assets import Asset, AssetLibrary, resolve_assets
 from .editing import COLLECTIONS, Record, apply_edits, diff, subtree
 from .layout import analyze
 from .model import (
     CSG,
+    AssetMesh,
     Box,
     Cylinder,
     Extrusion,
@@ -33,6 +35,7 @@ from .preview import Preview, compare_images
 from .project import Conflict, Draft, Project, Revision
 from .review import write_review
 from .runner import Blender, BuildError
+from .storyboard import render_board
 
 
 @dataclass(frozen=True)
@@ -44,15 +47,25 @@ class Limits:
     max_constraints: int = 512
     max_pixels: int = 16_777_216
     max_sample_pixels: int = 512_000_000
+    max_tracking_vertices: int = 80_000_000
+    max_motion_samples: int = 120_000
+    max_video_sample_pixels: int = 4_000_000_000
     max_input_bytes: int = 8_388_608
     max_scene_bytes: int = 33_554_432
 
-    def validate(self, scene: Scene) -> None:
+    def validate(self, scene: Scene, library: AssetLibrary | None = None) -> None:
         if len(scene.nodes) > self.max_nodes:
             raise ValueError(f"node limit exceeded ({self.max_nodes})")
         if len(scene.constraints) > self.max_constraints:
             raise ValueError(f"constraint limit exceeded ({self.max_constraints})")
-        if sum(_vertices(n) for n in scene.nodes) > self.max_vertices:
+        if (
+            scene.timeline
+            and scene.timeline.end * len(scene.timeline.tracks)
+            > self.max_motion_samples
+        ):
+            raise ValueError("motion budget exceeded, reduce the frame or track count")
+        assets = resolve_assets(scene, library)
+        if sum(_vertices(n, assets) for n in scene.nodes) > self.max_vertices:
             raise ValueError(
                 f"estimated geometry exceeds vertex budget ({self.max_vertices})"
             )
@@ -66,11 +79,14 @@ class Limits:
             raise ValueError("render budget exceeded, reduce resolution or samples")
 
 
-def _vertices(node: Node) -> int:
+def _vertices(node: Node, assets: dict[str, Asset]) -> int:
     shape = node.geometry
     if shape is None:
         return 0
-    if isinstance(shape, CSG):
+    if isinstance(shape, AssetMesh):
+        part = assets[shape.asset].parts[shape.part]
+        count = max(part.vertices, part.triangles)
+    elif isinstance(shape, CSG):
         count = 2 * (
             _count(shape.base) + sum(_count(step.geometry) for step in shape.steps)
         )
@@ -128,6 +144,17 @@ def _summary(scene: Scene) -> Record:
         ),
         "camera": scene.camera.model_dump(mode="json"),
         "render": scene.render.model_dump(mode="json"),
+        **(
+            {
+                "timeline": {
+                    "end": scene.timeline.end,
+                    "fps": scene.timeline.fps,
+                    "tracks": len(scene.timeline.tracks),
+                }
+            }
+            if scene.timeline
+            else {}
+        ),
     }
 
 
@@ -147,7 +174,14 @@ def _node(node: Node, detail: bool = False) -> Record:
                 },
             }
         return node.model_dump(mode="json")
+    extra: Record = {}
+    if isinstance(node.geometry, AssetMesh):
+        extra["slots"] = [
+            node.slot_overrides[i] or slot if node.slot_overrides else slot
+            for i, slot in enumerate(node.geometry.slots)
+        ]
     return {
+        **extra,
         "name": node.name,
         "kind": node.geometry.kind if node.geometry else "group",
         "parent": node.parent,
@@ -161,6 +195,53 @@ def _inspect(scene: Scene, q: cmd.Inspect) -> Record:
         return _summary(scene)
     if q.collection in ("camera", "render"):
         return {q.collection: getattr(scene, q.collection).model_dump(mode="json")}
+    if q.collection == "timeline":
+        if not scene.timeline:
+            return {"timeline": None}
+        tracks = [
+            t
+            for t in scene.timeline.tracks
+            if (not q.names or t.object in q.names)
+            and q.search.casefold() in f"{t.object} {t.channel}".casefold()
+        ]
+        end = q.offset + q.limit
+        if q.channel:
+            selected = next((t for t in tracks if t.channel == q.channel), None)
+            if selected is None:
+                raise ValueError(f"no {q.channel} track on {q.names[0]!r}")
+            return {
+                "object": selected.object,
+                "channel": selected.channel,
+                "easing": selected.easing,
+                "offset": q.offset,
+                "total": len(selected.keys),
+                "next_offset": end if end < len(selected.keys) else None,
+                "items": [
+                    k.model_dump(mode="json") for k in selected.keys[q.offset : end]
+                ],
+            }
+        return {
+            "timeline": {
+                "end": scene.timeline.end,
+                "fps": scene.timeline.fps,
+                "total": len(tracks),
+                "offset": q.offset,
+                "next_offset": end if end < len(tracks) else None,
+                "tracks": [
+                    t.model_dump(mode="json")
+                    if q.detail and len(t.keys) <= 64
+                    else {
+                        **({"page_keys": True} if q.detail else {}),
+                        "object": t.object,
+                        "channel": t.channel,
+                        "easing": t.easing,
+                        "keys": len(t.keys),
+                        "last_frame": t.keys[-1].frame,
+                    }
+                    for t in tracks[q.offset : q.offset + q.limit]
+                ],
+            }
+        }
     items = list(getattr(scene, q.collection))
     if q.root:
         roots = set(
@@ -256,7 +337,9 @@ class Toolbox:
         limits: Limits | None = None,
     ) -> None:
         self.project = project if isinstance(project, Project) else Project(project)
-        self.session = (blender or Blender()).session()
+        engine = blender or Blender()
+        self.assets = engine.assets or self.project.assets
+        self.session = replace(engine, assets=self.assets).session()
         self.limits = limits or Limits()
 
     def close(self) -> None:
@@ -349,11 +432,36 @@ class Toolbox:
 
     def _dispatch(self, q: Model) -> tuple[Record, tuple[Path, ...]]:
         project = self.project
+        if isinstance(q, cmd.Assets):
+            match = q.search.casefold()
+            rows = []
+            summary: Record = {}
+            if q.asset:
+                asset = self.assets.get(q.asset)
+                summary = asset.summary()
+                for index, part in enumerate(asset.parts):
+                    if match in part.name.casefold() or any(
+                        match in (m or "").casefold() for m in part.materials
+                    ):
+                        rows.append({"index": index, **part.model_dump(mode="json")})
+            else:
+                rows = [
+                    item.summary()
+                    for item in self.assets
+                    if match in item.name.casefold()
+                ]
+            page_end = q.offset + q.limit
+            return {
+                **summary,
+                "total": len(rows),
+                "next_offset": page_end if page_end < len(rows) else None,
+                "items": rows[q.offset : page_end],
+            }, ()
         if isinstance(q, cmd.Guide):
             return {"topic": q.topic, "guide": cmd.guide(q.topic)}, ()
         if isinstance(q, (cmd.Create, cmd.Validate)):
             model = Scene.model_validate(q.scene)
-            self.limits.validate(model)
+            self.limits.validate(model, self.assets)
             if isinstance(q, cmd.Create):
                 return _info(project.commit(model, base=0, message=q.message)), ()
             return {"model_sha256": model.digest, **_summary(model)}, ()
@@ -371,8 +479,8 @@ class Toolbox:
             }
             if not q.view:
                 return comparison, ()
-            self.limits.validate(start.scene)
-            self.limits.validate(end.scene)
+            self.limits.validate(start.scene, self.assets)
+            self.limits.validate(end.scene, self.assets)
             directory = self._output("comparison")
             before = self.session.preview(start.scene, q.view)
             after = self.session.preview(end.scene, q.view)
@@ -384,14 +492,14 @@ class Toolbox:
             comparison["visual"] = pixel
             return comparison, tuple(directory / n for n in pixel["images"])
         if isinstance(q, cmd.Accept):
-            self.limits.validate(project.get(q.draft).scene)
+            self.limits.validate(project.get(q.draft).scene, self.assets)
             return _info(project.accept(q.draft, base=q.base, message=q.message)), ()
         if isinstance(q, cmd.Restore):
-            self.limits.validate(project.read(q.revision).scene)
+            self.limits.validate(project.read(q.revision).scene, self.assets)
             return _info(
                 project.restore(q.revision, base=q.base, message=q.message)
             ), ()
-        if isinstance(q, (cmd.Edit, cmd.RepairCommand)):
+        if isinstance(q, (cmd.Edit, cmd.RepairCommand, cmd.Place, cmd.Follow)):
             return self._candidate(q)
         if isinstance(q, cmd.Inspect) and q.revision is None and project.head == 0:
             return {"empty": True, "next": "scene_create"}, ()
@@ -402,7 +510,22 @@ class Toolbox:
         info = _info(ref)
         if isinstance(q, cmd.Inspect):
             return {**info, **_inspect(scene, q)}, ()
-        self.limits.validate(scene)
+        self.limits.validate(scene, self.assets)
+        if isinstance(q, cmd.FrameRead) and (scene.timeline or q.frame != 1):
+            info["revision_sha256"] = scene.digest
+            scene = scene.at(q.frame)
+            info.update(frame=q.frame, model_sha256=scene.digest)
+        if isinstance(q, cmd.StoryboardCommand):
+            count = len(q.selected(scene))
+            if count * q.size**2 * q.samples > self.limits.max_sample_pixels:
+                raise ValueError(
+                    "storyboard budget exceeded, reduce size, frames or samples"
+                )
+            board = render_board(self.session, scene, q)
+            folder = board.save(self._output("storyboard"))
+            return {**info, **board.report, "directory": str(folder)}, (
+                folder / "storyboard.png",
+            )
         if isinstance(q, cmd.Measure):
             return {
                 **info,
@@ -435,6 +558,15 @@ class Toolbox:
                 images.extend(paths)
             return {**info, "views": previews}, tuple(images)
         if isinstance(q, cmd.Export):
+            if "mp4" in q.formats and scene.timeline:
+                r = scene.render
+                if (
+                    r.width * r.height * r.samples * scene.timeline.end
+                    > self.limits.max_video_sample_pixels
+                ):
+                    raise ValueError(
+                        "video budget exceeded, reduce resolution, samples or duration"
+                    )
             if q.require_constraints and scene.constraints:
                 checks = self.session.check(scene)["checks"]
                 unmet = [c for c in checks if not c["satisfied"]]
@@ -453,20 +585,46 @@ class Toolbox:
                 "directory": str(result.directory),
                 "artifacts": {k: str(v) for k, v in result.artifacts.items()},
                 "sync": result.manifest["sync"],
+                **(
+                    {"animation": result.manifest["animation"]}
+                    if scene.timeline
+                    else {}
+                ),
             }, ()
         raise ValueError("unsupported read request")
 
     def _candidate(
-        self, q: cmd.Edit | cmd.RepairCommand
+        self, q: cmd.Edit | cmd.RepairCommand | cmd.Place | cmd.Follow
     ) -> tuple[Record, tuple[Path, ...]]:
         head = self.project.head
         if head != q.base:
             raise Conflict(q.base, head)
-        source = self.project.get(q.draft or q.base)
+        source = self.project.get(q.draft or q.base) if q.base else None
         if isinstance(source, Draft) and source.base != q.base:
             raise ValueError("draft is from a different base revision")
-        scene = source.scene
-        if isinstance(q, cmd.Edit):
+        data: Record = {}
+        if isinstance(q, cmd.Place):
+            asset = self.assets.get(q.asset)
+            if (
+                len(asset.parts) + 1 + (len(source.scene.nodes) if source else 0)
+                > self.limits.max_nodes
+            ):
+                raise ValueError("asset exceeds the project node limit")
+            nodes = asset.nodes(q.placement)
+            scene = (
+                source.scene.updated(nodes=(*source.scene.nodes, *nodes))
+                if source
+                else Scene(name=q.placement.name, nodes=nodes)
+            )
+            data["placed"] = {
+                "asset": asset.id,
+                "root": q.placement.name,
+                "parts": len(nodes) - 1,
+            }
+        else:
+            assert source is not None
+            scene = source.scene
+        if isinstance(q, (cmd.Edit, cmd.Place)) and q.edits:
             scene = apply_edits(
                 scene,
                 q.edits,
@@ -474,9 +632,33 @@ class Toolbox:
                 max_constraints=self.limits.max_constraints,
                 max_bytes=self.limits.max_scene_bytes,
             )
-        self.limits.validate(scene)
-        data: Record = {}
-        if isinstance(q, cmd.RepairCommand) or q.repair or q.exposure:
+        self.limits.validate(scene, self.assets)
+        if isinstance(q, cmd.Follow):
+            options = q.options(scene)
+            names = set(
+                subtree({n.name: {"parent": n.parent} for n in scene.nodes}, q.subject)
+            )
+            assets = resolve_assets(scene, self.assets)
+            count = sum(_vertices(n, assets) for n in scene.nodes if n.name in names)
+            samples = len(options["frames"])
+            if not count:
+                raise ValueError("camera tracking needs a subject containing geometry")
+            if samples * count > self.limits.max_tracking_vertices:
+                raise ValueError(
+                    "tracking budget exceeded, increase step or use a smaller subject"
+                )
+            scene = self.session.follow(
+                scene, q.subject, margin=q.margin, mode=q.mode, step=q.step
+            )
+            self.limits.validate(scene, self.assets)
+            data["tracking"] = {
+                "subject": q.subject,
+                "mode": q.mode,
+                "margin": options["margin"],
+                "samples": samples,
+                "step": q.step,
+            }
+        elif isinstance(q, cmd.RepairCommand) or q.repair or q.exposure:
             result = self.session.repair(
                 scene, exposure=q.exposure, max_steps=q.max_steps
             )
@@ -504,6 +686,10 @@ class Toolbox:
             data["preview"], images = self._preview(
                 self.session.preview(scene, q.view), False
             )
+        if not q.base:
+            initial = self.project.commit(scene, base=0, message=q.message)
+            return {**data, **_info(initial), "committed": True}, images
+        assert source is not None
         original = self.project.read(q.base)
         data["diff"] = diff(original.scene, scene)
         version: Draft | Revision

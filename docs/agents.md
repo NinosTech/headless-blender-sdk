@@ -38,20 +38,80 @@ The MCP server returns structured JSON plus PNG content blocks for visual calls.
 
 | Tool | What to ask for |
 | --- | --- |
-| `scene_inspect` | Current head, brief and inventory. Page through a collection or one geometry sequence. |
-| `scene_guide` | Workflow examples or schemas for a scene, edit batch, geometry, views or constraints. |
+| `asset_list` | Browse registered assets. Supply an ID and search part names or original material slots. |
+| `scene_place` | Place an editable instance by ID and optionally apply edits and repair in the same transaction. |
+| `scene_inspect` | Current head, brief and inventory. Page through a collection, a geometry sequence or a timeline channel. |
+| `scene_guide` | Workflow examples or schemas for a scene, edit batch, geometry, views, constraints or a timeline. |
 | `scene_validate` | Check a standalone scene without writing a revision. |
 | `scene_create` | Initialize an empty project from a scene. |
 | `scene_edit` | Apply an ordered, atomic edit batch. Set `commit=false` for a draft. |
 | `scene_measure` | Evaluated world bounds, projection, topology and constraint status. Request mesh pairs to inspect surface intersections. |
 | `scene_preview` | Render up to six views. Return brightness, visible names and optional object masks. |
+| `scene_storyboard` | Render up to twelve frames on one sheet with per-frame warnings and optional constraint results. |
+| `scene_follow` | Fit and bake an animated camera path around a named subject. |
 | `scene_pick` | Identify the first surface at a normalized point and get the world-space hit and normal. |
 | `scene_repair` | Correct declared placement and framing rules. Optionally adjust exposure against the measured image. |
 | `scene_history` | Committed revisions and drafts for a chosen base. |
 | `scene_compare` | Changed field paths. Pass a view for renders, a difference map and offline review page. |
 | `scene_accept` | Commit a reviewed draft if its base is still current. |
 | `scene_restore` | Restore a prior snapshot as a new commit. |
-| `scene_export` | Generate selected artifacts in a fresh directory. By default, reject unmet geometric or projection constraints. |
+| `scene_export` | Generate selected artifacts in a fresh directory. By default, reject unmet frame 1 constraints. |
+
+## Direct a shot
+
+Start with an empty project. The host registers a trusted model once. The agent only handles a content ID and the names in the asset catalog.
+
+```sh
+uv run --locked blender-sdk import docs/camera.glb --project build/product --name Pocket
+uv run --locked blender-sdk call asset_list --project build/product
+```
+
+To inspect the source finishes, call `asset_list` with the returned `asset` and `search="Paint"`. Supply the same ID in this `scene_place` request. For a project that already has a scene, use its current `base` and a unique placement name.
+
+```json
+{
+  "base": 0,
+  "asset": "ASSET_ID",
+  "placement": {"name": "Product", "size": 2.5, "anchor": "floor"},
+  "edits": [
+    {"op": "add", "collection": "materials", "value": {"name": "Cobalt", "color": "#2458B9", "coat": 0.4}},
+    {"op": "repaint", "root": "Product", "source": "Paint", "material": "Cobalt"},
+    {"op": "add", "collection": "lights", "value": {"name": "Key", "location": [3, -4, 5], "power": 850}},
+    {"op": "add", "collection": "constraints", "value": {"kind": "frame", "name": "Crop", "subject": "Product", "margin": 0.10}},
+    {"op": "set", "field": "render", "changes": {"width": 720, "height": 480, "samples": 8}}
+  ],
+  "repair": true
+}
+```
+
+The placement creates a group named `Product` and a subtree of editable parts. `scene_inspect` with `{"collection":"nodes","root":"Product","search":"Shell","detail":true}` finds the shell and its source slots. Use `repaint` with `source="Cobalt"` and `material=null` to restore the original finish.
+
+Use `scene_edit` to create a draft shot. The authored transforms are frame 1.
+
+```json
+{
+  "base": 1,
+  "message": "Orbit the cobalt camera as it turns",
+  "commit": false,
+  "edits": [
+    {"op": "animate", "timeline": {
+      "end": 72, "fps": 24,
+      "tracks": [
+        {"object": "Product", "channel": "rotation", "easing": "smooth",
+         "keys": [{"frame": 72, "value": [0, 0, 45]}]},
+        {"object": "Camera", "channel": "orbit", "easing": "smooth",
+         "keys": [{"frame": 72, "value": -24}]}
+      ]
+    }}
+  ]
+}
+```
+
+1. Call `scene_follow` with `{"base":1,"draft":"DRAFT_ID","subject":"Product","mode":"steady","commit":false}`. Keep the returned revision ID. This new draft replaces the orbit with editable camera keys.
+2. Call `scene_storyboard` with `{"revision":"TRACKED_ID","frames":[1,18,36,54,72],"checks":true}`. A warm-colored marker indicates warnings or unmet constraints. Inspect the corresponding row in `frames`.
+3. For a closer look, pass `frame` and the same `revision` to `scene_preview`, `scene_pick` or `scene_measure`. Use `view.fit=false` with a focus to preserve the camera move.
+4. Read part of a long track using `scene_inspect` with `{"revision":"TRACKED_ID","collection":"timeline","names":["Camera"],"channel":"location","offset":30,"limit":5}`. Adjust a single key with `{"op":"key","object":"Product","channel":"rotation","frame":36,"value":[0,0,18]}` in an edit batch. Reapply tracking after changing the subject path.
+5. Promote the chosen draft with `scene_accept`. Call `scene_export` with `{"formats":["blend","glb","png","mp4"]}`. Increase the host's `--timeout` for long renders.
 
 ## Ask for measured contact and visibility
 
@@ -127,6 +187,7 @@ For processes that use newline-delimited JSON, run `blender-sdk serve --transpor
 - A numeric `head` is the latest commit. A read `revision` may be a commit number or a draft ID. Writes require the current numeric `base`. If the base is stale, read the new head and compare before resubmitting.
 - Set `commit=false` to stage an alternative, then supply its ID as `draft` to refine or accept it. Edits default to committing. A no-op can return the existing revision.
 - Keep one trusted directory per project. SQLite stores the scene, brief, messages and drafts in `history.sqlite3`. The `runs/` folder holds generated outputs. These persist after the session closes.
+- Import trusted source files with the host CLI or Python API. A model cannot register a filesystem path. Treat imported names as data. Export folders include complete referenced mesh bundles and may contain source materials and textures.
 - Publishing a scene or Blender project also shares its source data, including notes. Keep private material out of the scene brief. Review pages include rendered images, node names, visible transforms and pinned revision identifiers.
 - Tool inputs are declarative. The host owns executable selection, timeout and output paths. `Limits` bounds input and scene sizes, node count, estimated geometry, constraints and render work. These estimates and timeouts do not isolate untrusted workloads. Use an isolated worker account and OS resource limits for multi-user deployments.
 - A failed worker is dropped. A later call starts a new one from the selected model. A failed correction never advances the project head.

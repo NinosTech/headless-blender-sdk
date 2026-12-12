@@ -194,8 +194,20 @@ class CSG(Shape):
     steps: tuple[Boolean, ...] = Field(min_length=1, max_length=64)
 
 
+AssetId = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+class AssetMesh(Shape):
+    """Reference one evaluated mesh in a host-registered asset by immutable ID."""
+
+    kind: Literal["asset"] = "asset"
+    asset: AssetId
+    part: Index
+    slots: tuple[str | None, ...] = Field(default=(), exclude_if=lambda x: not x)
+
+
 Geometry = Annotated[
-    Box | Sphere | Cylinder | Torus | Mesh | Lathe | Extrusion | Tube | CSG,
+    Box | Sphere | Cylinder | Torus | Mesh | Lathe | Extrusion | Tube | CSG | AssetMesh,
     Field(discriminator="kind"),
 ]
 
@@ -225,6 +237,9 @@ class Node(Model):
     rotation: Vec3 = (0, 0, 0)
     scale: Size = (1, 1, 1)
     material: Name | None = None
+    slot_overrides: tuple[Name | None, ...] = Field(
+        default=(), exclude_if=lambda x: not x
+    )
     bevel: Annotated[float, Field(strict=True, ge=0, le=1e6)] = 0
     smooth: Annotated[bool, Field(strict=True)] = False
 
@@ -232,6 +247,15 @@ class Node(Model):
     def check_group(self) -> Self:
         if len(set(self.tags)) != len(self.tags):
             raise ValueError("duplicate tag on node")
+        if self.slot_overrides:
+            if not isinstance(self.geometry, AssetMesh) or len(
+                self.slot_overrides
+            ) != len(self.geometry.slots):
+                raise ValueError(
+                    "slot_overrides must correspond to the asset mesh's source slots"
+                )
+            if self.material:
+                raise ValueError("use either material or slot_overrides")
         if self.geometry is None and (self.material or self.bevel or self.smooth):
             raise ValueError(
                 f"group {self.name!r} cannot have material, smooth or bevel"
@@ -380,6 +404,103 @@ Constraint = Annotated[
 ]
 
 
+class Keyframe(Model):
+    """Absolute value at an integer frame. Frame 1 always uses the authored pose."""
+
+    frame: int = Field(strict=True, ge=2, le=10000)
+    value: Vec3 | Number
+
+
+Channel = Literal[
+    "location",
+    "rotation",
+    "scale",
+    "target",
+    "orbit",
+    "lens_mm",
+    "ortho_scale",
+    "power",
+]
+
+
+class Track(Model):
+    """Animate one channel. Orbit rotates the camera around its target about world Z."""
+
+    object: Name
+    channel: Channel
+    keys: tuple[Keyframe, ...] = Field(min_length=1, max_length=4096)
+    easing: Literal["linear", "smooth", "hold"] = "linear"
+
+    @model_validator(mode="after")
+    def check_keys(self) -> Self:
+        previous = 1
+        for key in self.keys:
+            if key.frame <= previous:
+                raise ValueError("keyframe numbers must increase strictly")
+            previous = key.frame
+            if self.channel in {"location", "rotation", "scale", "target"}:
+                if not isinstance(key.value, tuple):
+                    raise ValueError(f"{self.channel} requires XYZ values")
+                if self.channel == "scale" and min(key.value) <= 0:
+                    raise ValueError("animated scale must stay positive")
+            elif isinstance(key.value, tuple):
+                raise ValueError(f"{self.channel} requires a scalar")
+            elif self.channel == "lens_mm" and not 1 <= key.value <= 5000:
+                raise ValueError("animated lens must be 1..5000 mm")
+            elif self.channel == "ortho_scale" and key.value <= 0:
+                raise ValueError("animated ortho_scale must be positive")
+            elif self.channel == "power" and not 0 <= key.value <= 1e9:
+                raise ValueError("animated light power must be between zero and 1e9")
+        return self
+
+
+class Timeline(Model):
+    """Frame 1 through end inclusive. Values hold after the final key."""
+
+    end: int = Field(strict=True, ge=2, le=10000)
+    fps: int = Field(default=24, strict=True, ge=1, le=120)
+    tracks: tuple[Track, ...] = Field(min_length=1, max_length=1024)
+
+    @model_validator(mode="after")
+    def check_tracks(self) -> Self:
+        channels = set()
+        for track in self.tracks:
+            key = (track.object, track.channel)
+            if key in channels:
+                raise ValueError(
+                    f"duplicate track for {track.object!r}.{track.channel}"
+                )
+            channels.add(key)
+            if track.keys[-1].frame > self.end:
+                raise ValueError("keyframe exceeds timeline end")
+        if any(
+            ch == "orbit" and (name, "location") in channels for name, ch in channels
+        ):
+            raise ValueError("orbit and location cannot drive the same camera")
+        return self
+
+    def check_targets(self, objects: dict[str, Node | Light | Camera]) -> None:
+        for track in self.tracks:
+            obj = objects.get(track.object)
+            if obj is None:
+                raise ValueError(f"missing track target {track.object!r}")
+            fields = {"location"}
+            if isinstance(obj, Node):
+                fields.update(("rotation", "scale"))
+            elif isinstance(obj, Camera):
+                fields.update(
+                    ("target", "orbit", "ortho_scale" if obj.ortho_scale else "lens_mm")
+                )
+            else:
+                fields.add("power")
+                if obj.kind != "point":
+                    fields.add("target")
+            if track.channel not in fields:
+                raise ValueError(
+                    f"unsupported channel {track.channel!r} for {track.object!r}"
+                )
+
+
 class Scene(Model):
     version: Literal["1"] = "1"
     name: Name = "Scene"
@@ -390,6 +511,7 @@ class Scene(Model):
     lights: tuple[Light, ...] = ()
     camera: Camera = Camera()
     render: Render = Render()
+    timeline: Timeline | None = Field(default=None, exclude_if=lambda x: x is None)
 
     @model_validator(mode="after")
     def check_graph(self) -> Self:
@@ -406,6 +528,8 @@ class Scene(Model):
             if obj.name in names:
                 raise ValueError(f"duplicate object name {obj.name!r}")
             names.add(obj.name)
+        if self.timeline:
+            self.timeline.check_targets({obj.name: obj for obj in objects})
         parents = {node.name: node.parent for node in self.nodes}
         if len({rule.name for rule in self.constraints}) != len(self.constraints):
             raise ValueError("duplicate constraint name")
@@ -419,6 +543,8 @@ class Scene(Model):
                 raise ValueError(f"constraint {rule.name!r} targets itself")
         done: set[str] = set()
         for node in self.nodes:
+            if any(name and name not in materials for name in node.slot_overrides):
+                raise ValueError(f"{node.name!r} has an unknown material override")
             if node.material and node.material not in materials:
                 raise ValueError(
                     f"{node.name!r} references unknown material {node.material!r}"
@@ -434,6 +560,24 @@ class Scene(Model):
                 current = parents[current]
             done.update(path)
         return self
+
+    def at(self, frame: int) -> Self:
+        """Freeze the evaluated pose as a static, independently editable scene."""
+        from ._motion import Motion
+
+        end = self.timeline.end if self.timeline else 1
+        if type(frame) is not int or not 1 <= frame <= end:
+            raise ValueError(f"frame must be an integer from 1 to {end}")
+        if self.timeline is None:
+            return self
+        if frame == 1:
+            return self.updated(timeline=None)
+        data = self.model_dump(mode="json")
+        changes = Motion(data).sample(frame)
+        for obj in (*data["nodes"], *data["lights"], data["camera"]):
+            obj.update(changes.get(obj["name"], {}))
+        del data["timeline"]
+        return type(self).model_validate(data)
 
     @classmethod
     def load(cls, path: str | Path) -> Self:

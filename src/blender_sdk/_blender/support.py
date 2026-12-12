@@ -116,7 +116,7 @@ def _closest(above, below, budget):
     return best
 
 
-def measure_supports(runtime, rules):
+def measure_supports(runtime, rules, measured):
     graph = bpy.context.evaluated_depsgraph_get()
     cache = {}
     budget = _Budget()
@@ -135,20 +135,30 @@ def measure_supports(runtime, rules):
             raise ValueError("support needs geometry on both sides")
         if len(subjects) * len(targets) > 4096:
             raise ValueError("support mesh pair limit exceeded")
+        # A pair cannot be closer vertically than the gap between its world
+        # bounds. Check the most promising pair first, then skip entire meshes.
+        pairs = []
+        for a in subjects:
+            al, ah = measured[a]["bounds"]
+            for b in targets:
+                bl, bh = measured[b]["bounds"]
+                if all(ah[i] > bl[i] and bh[i] > al[i] for i in range(2)):
+                    pairs.append((al[2] - bh[2], a, b))
         result = None
-        for a in sorted(subjects):
-            for b in sorted(targets):
-                contact = _closest(surface(a), surface(b), budget)
-                if contact and (result is None or contact[0] < result["gap"]):
-                    gap, (x, y, z), height = contact
-                    result = {
-                        "gap": gap,
-                        "subject_mesh": a,
-                        "target_mesh": b,
-                        "xy": [x, y],
-                        "subject_z": z,
-                        "target_z": height,
-                    }
+        for bound, a, b in sorted(pairs):
+            if result is not None and bound >= result["gap"]:
+                break
+            contact = _closest(surface(a), surface(b), budget)
+            if contact and (result is None or contact[0] < result["gap"]):
+                gap, (x, y, z), height = contact
+                result = {
+                    "gap": gap,
+                    "subject_mesh": a,
+                    "target_mesh": b,
+                    "xy": [x, y],
+                    "subject_z": z,
+                    "target_z": height,
+                }
         if result is None:
             raise ValueError("no shared XY support area")
         return result

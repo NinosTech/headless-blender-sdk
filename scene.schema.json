@@ -87,6 +87,50 @@
       "title": "Align",
       "type": "object"
     },
+    "AssetMesh": {
+      "additionalProperties": false,
+      "description": "Reference one evaluated mesh in a host-registered asset by immutable ID.",
+      "properties": {
+        "kind": {
+          "const": "asset",
+          "default": "asset",
+          "title": "Kind",
+          "type": "string"
+        },
+        "asset": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Asset",
+          "type": "string"
+        },
+        "part": {
+          "minimum": 0,
+          "title": "Part",
+          "type": "integer"
+        },
+        "slots": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Slots",
+          "type": "array"
+        }
+      },
+      "required": [
+        "asset",
+        "part",
+        "kind"
+      ],
+      "title": "AssetMesh",
+      "type": "object"
+    },
     "Boolean": {
       "additionalProperties": false,
       "description": "A solid operand positioned relative to the base before node transforms.",
@@ -736,6 +780,56 @@
       "title": "Inside",
       "type": "object"
     },
+    "Keyframe": {
+      "additionalProperties": false,
+      "description": "Absolute value at an integer frame. Frame 1 always uses the authored pose.",
+      "properties": {
+        "frame": {
+          "maximum": 10000,
+          "minimum": 2,
+          "title": "Frame",
+          "type": "integer"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "type": "number"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "frame",
+        "value"
+      ],
+      "title": "Keyframe",
+      "type": "object"
+    },
     "Lathe": {
       "additionalProperties": false,
       "description": "Revolve an open (radius, z) profile around Z and close both ends at the axis.",
@@ -1016,6 +1110,7 @@
             {
               "discriminator": {
                 "mapping": {
+                  "asset": "#/$defs/AssetMesh",
                   "box": "#/$defs/Box",
                   "csg": "#/$defs/CSG",
                   "cylinder": "#/$defs/Cylinder",
@@ -1055,6 +1150,9 @@
                 },
                 {
                   "$ref": "#/$defs/CSG"
+                },
+                {
+                  "$ref": "#/$defs/AssetMesh"
                 }
               ]
             },
@@ -1190,6 +1288,24 @@
           ],
           "default": null,
           "title": "Material"
+        },
+        "slot_overrides": {
+          "default": [],
+          "items": {
+            "anyOf": [
+              {
+                "maxLength": 63,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Slot Overrides",
+          "type": "array"
         },
         "bevel": {
           "default": 0,
@@ -1355,6 +1471,40 @@
       "title": "Support",
       "type": "object"
     },
+    "Timeline": {
+      "additionalProperties": false,
+      "description": "Frame 1 through end inclusive. Values hold after the final key.",
+      "properties": {
+        "end": {
+          "maximum": 10000,
+          "minimum": 2,
+          "title": "End",
+          "type": "integer"
+        },
+        "fps": {
+          "default": 24,
+          "maximum": 120,
+          "minimum": 1,
+          "title": "Fps",
+          "type": "integer"
+        },
+        "tracks": {
+          "items": {
+            "$ref": "#/$defs/Track"
+          },
+          "maxItems": 1024,
+          "minItems": 1,
+          "title": "Tracks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "end",
+        "tracks"
+      ],
+      "title": "Timeline",
+      "type": "object"
+    },
     "Torus": {
       "additionalProperties": false,
       "properties": {
@@ -1397,6 +1547,59 @@
         "kind"
       ],
       "title": "Torus",
+      "type": "object"
+    },
+    "Track": {
+      "additionalProperties": false,
+      "description": "Animate one channel. Orbit rotates the camera around its target about world Z.",
+      "properties": {
+        "object": {
+          "maxLength": 63,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+          "title": "Object",
+          "type": "string"
+        },
+        "channel": {
+          "enum": [
+            "location",
+            "rotation",
+            "scale",
+            "target",
+            "orbit",
+            "lens_mm",
+            "ortho_scale",
+            "power"
+          ],
+          "title": "Channel",
+          "type": "string"
+        },
+        "keys": {
+          "items": {
+            "$ref": "#/$defs/Keyframe"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "title": "Keys",
+          "type": "array"
+        },
+        "easing": {
+          "default": "linear",
+          "enum": [
+            "linear",
+            "smooth",
+            "hold"
+          ],
+          "title": "Easing",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object",
+        "channel",
+        "keys"
+      ],
+      "title": "Track",
       "type": "object"
     },
     "Tube": {
@@ -1569,6 +1772,17 @@
         "background": "#ffffff",
         "strength": 0.35
       }
+    },
+    "timeline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timeline"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

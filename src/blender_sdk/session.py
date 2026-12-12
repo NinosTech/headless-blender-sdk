@@ -12,11 +12,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Self, TextIO
 
+from .assets import stage_assets
 from .layout import analyze
 from .model import Scene
 from .preview import Preview, View
 from .repair import ExposureGoal, Repair, repair
 from .runner import Blender, BuildError, BuildResult, Format, publish
+from .storyboard import BoardOptions, Storyboard, render_board
+from .tracking import Tracking, TrackingMode, apply_tracking
 
 
 def _read(
@@ -156,7 +159,7 @@ class Session:
         *,
         formats: Sequence[Format] = ("blend",),
     ) -> BuildResult:
-        return publish(scene, output, formats, self._execute)
+        return publish(scene, output, formats, self._execute, self.blender.assets)
 
     def _observe(
         self,
@@ -168,6 +171,7 @@ class Session:
     ) -> dict[str, Any]:
         scene = Scene.model_validate(scene)
         scene.save(folder / "scene.json")
+        stage_assets(scene, self.blender.assets, folder, bundle=False)
         self._execute(folder, action=action, options=options)
         try:
             data: dict[str, Any] = json.loads((folder / "manifest.json").read_bytes())
@@ -195,6 +199,45 @@ class Session:
         with TemporaryDirectory() as tmp:
             folder = Path(tmp)
             return Preview.load(folder, self._observe(folder, scene, options), view)
+
+    def follow(
+        self,
+        scene: Scene,
+        subject: str,
+        *,
+        margin: float | None = None,
+        mode: TrackingMode = "steady",
+        step: int = 1,
+    ) -> Scene:
+        """Bake a camera move following an animated subtree at the authored angles."""
+        options = Tracking(
+            subject=subject, margin=margin, mode=mode, step=step
+        ).options(scene)
+        with TemporaryDirectory() as tmp:
+            report = self._observe(Path(tmp), scene, options, action="follow")
+        return apply_tracking(scene, options["frames"], report["tracking"])
+
+    def storyboard(
+        self,
+        scene: Scene,
+        frames: Sequence[int] = (),
+        *,
+        focus: Sequence[str] = (),
+        size: int = 320,
+        samples: int = 3,
+        columns: int = 3,
+        checks: bool = False,
+    ) -> Storyboard:
+        """Sample a shot without refitting the camera or changing its timeline."""
+        options = BoardOptions(
+            frames=tuple(frames),
+            focus=tuple(focus),
+            size=size,
+            samples=samples,
+            columns=columns,
+            checks=checks,
+        )
+        return render_board(self, scene, options)
 
     def pick(
         self, scene: Scene, x: float, y: float, view: View = DEFAULT_VIEW

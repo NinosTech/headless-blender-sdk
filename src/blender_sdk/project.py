@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .assets import AssetLibrary
 from .editing import Operation, Record, apply_edits, diff
 from .model import Scene
 
@@ -77,6 +78,7 @@ class Project:
     def __init__(self, directory: str | Path) -> None:
         self.directory = Path(directory).expanduser().resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
+        self.assets = AssetLibrary(self.directory / "assets")
         self.database = self.directory / "history.sqlite3"
         with self._connection() as db:
             db.executescript(_SCHEMA)

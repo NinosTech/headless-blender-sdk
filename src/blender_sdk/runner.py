@@ -12,13 +12,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING, Any, Literal
 
+from .assets import AssetLibrary, stage_assets
 from .model import Scene
 
 if TYPE_CHECKING:
     from .session import Session
 
-Format = Literal["blend", "glb", "png"]
-FORMATS: tuple[Format, ...] = ("blend", "glb", "png")
+Format = Literal["blend", "glb", "png", "mp4"]
+FORMATS: tuple[Format, ...] = ("blend", "glb", "png", "mp4")
 
 
 class BuildError(RuntimeError):
@@ -43,6 +44,7 @@ class Blender:
     executable: str | Path | None = None
     timeout: float = 300
     threads: int = 0
+    assets: AssetLibrary | None = None
 
     def session(self) -> "Session":
         """Start lazily. Use with a context manager to close the subprocess."""
@@ -83,17 +85,20 @@ class Blender:
         formats: Sequence[Format] = ("blend",),
     ) -> BuildResult:
         """Use a fresh, isolated Blender process."""
-        return publish(scene, output, formats, self._execute)
+        return publish(scene, output, formats, self._execute, self.assets)
 
     def _execute(self, stage: Path, formats: tuple[Format, ...]) -> None:
-        command = [*self.command(), str(stage), *formats]
-        log = stage.parent / "blender.log"
+        self._run([str(stage), *formats], stage.parent)
+
+    def _run(self, arguments: list[str], workdir: Path) -> None:
+        command = [*self.command(), *arguments]
+        log = workdir / "blender.log"
         try:
             with log.open("wb") as stream:
                 process = subprocess.run(
                     command,
                     check=False,
-                    cwd=stage.parent,
+                    cwd=workdir,
                     stdin=subprocess.DEVNULL,
                     stdout=stream,
                     stderr=subprocess.STDOUT,
@@ -116,10 +121,16 @@ def publish(
     output: str | Path,
     formats: Sequence[Format],
     execute: Callable[[Path, tuple[Format, ...]], None],
+    assets: AssetLibrary | None = None,
 ) -> BuildResult:
     scene = Scene.model_validate(scene)
     if not formats or isinstance(formats, str) or not set(formats) <= set(FORMATS):
         raise ValueError(f"formats must be a nonempty sequence drawn from {FORMATS}")
+    if "mp4" in formats:
+        if not scene.timeline:
+            raise ValueError("mp4 export requires an animated timeline")
+        if scene.render.width % 2 or scene.render.height % 2:
+            raise ValueError("mp4 export requires even width and height")
     destination = Path(output).expanduser().absolute()
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f"Output already exists: {destination}")
@@ -129,6 +140,7 @@ def publish(
         stage = Path(tmp) / "artifacts"
         stage.mkdir()
         scene.save(stage / "scene.json")
+        stage_assets(scene, assets, stage, bundle=True)
         execute(stage, requested)
         try:
             manifest = _manifest(stage, scene, requested)

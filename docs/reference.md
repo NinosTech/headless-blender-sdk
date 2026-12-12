@@ -24,6 +24,7 @@ Local positions and dimensions use meters, rotations are XYZ Euler degrees, and 
 | `extrusion` | Simple XY outline, without repeating the start point, and depth centered on Z |
 | `lathe` | Ordered radius and Z pairs revolved around Z. Ends close at the axis. |
 | `tube` | A round cross-section swept along an open 3D path, with flat caps |
+| `asset` | The SHA-256 ID of a registered mesh bundle, a zero-based `part` number and source material `slots`. Generate these through `asset.nodes(...)` or `scene_place`. |
 | `csg` | A base shape and ordered local Boolean steps. The worker bakes the result as one mesh before applying node modifiers. |
 
 Use closed solids for Boolean operands. Structural validation cannot guarantee a watertight mesh, well-behaved bends or a nonempty Boolean result. Check the evaluated output with `scene_measure` and inspect a render.
@@ -42,7 +43,28 @@ panel = Node(
 
 Materials support sRGB `#RRGGBB`, roughness, metallic, emission strength, transmission and coat. The camera looks from a world location at a world target. Set `lens_mm` for perspective or `ortho_scale` for orthographic projection. Area, point and sun lights use Blender energy values. A light's size controls area width or point radius.
 
-### Editing
+## Asset libraries
+
+The host imports trusted files in a separate Blender process with script auto-execution disabled. A project stores bundles in `assets/<id>/`. Each ID covers the part inventory, label, source type, bounds and digest of the mesh library. Save the bundle to preserve that exact ID across machines. A fresh import can produce different binary bytes.
+
+```python
+from blender_sdk import Blender, Placement, Project, Scene
+
+project = Project("build/library")
+asset = project.assets.import_file("docs/camera.glb", name="Pocket")
+scene = Scene(nodes=asset.nodes(Placement(name="Product", size=2.5)))
+project.commit(scene, base=0, message="Place the imported camera")
+with Blender(assets=project.assets).session() as session:
+    print(session.measure(scene)["nodes"]["Product"]["world_matrix"])
+```
+
+- Supported sources are `.glb`, `.blend`, `.obj`, `.stl` and `.ply`. Use `collection="Props"` for one Blender collection and `frame=25` to capture an animated source at a particular frame. The CLI accepts `--collection` and `--frame` on `blender-sdk import`.
+- The snapshot takes renderable polygon geometry from the active view layer, evaluated with modifiers. It preserves parent transforms, mesh attributes, UVs and source material slots. Rigs and shape animation are frozen. Lights, source cameras and unrealized instances are omitted. Static images are packed when possible. Check `asset.warnings` for unsupported inputs. External shader dependencies, animated materials and non-static images may still require their original resources.
+- `Placement` creates a group and a named subtree for each copy. `size` is the pre-rotation longest dimension in meters. The default `floor` anchor centers the lowest surface bounds at the group origin. Choose `center` for the bounds center or `origin` to retain the source coordinate origin. Placement transforms are local to the optional parent.
+- A node's `material` overrides its entire mesh. `slot_overrides` instead assigns one SDK material or `null` per imported slot. `repaint` matches the currently assigned name within the specified subtree. Replacing an override with `null` restores the original slot. Changes to one placement leave the others alone.
+- A build includes `scene.json` and full copies of the referenced libraries. Keep them together. `blender-sdk build` reads adjacent assets and `blender-sdk init` registers missing bundles in the new project. Use `--assets` for another trusted source directory. In Python use `project.assets.include(scene, AssetLibrary(path))`. The bundles may contain unused parts, texture data and material names. Review their contents before sharing.
+
+## Editing
 
 `apply_edits(scene, edits)` returns a new scene. Each ordered batch validates its final graph. This lets you add a child and its parent in either order or repair multiple references in one transaction.
 
@@ -56,6 +78,11 @@ Materials support sRGB `#RRGGBB`, roughness, metallic, emission strength, transm
 | `tagged` | Update all nodes with a matching tag. |
 | `transform` | Add translation and Euler rotation, multiply scale. |
 | `duplicate` | Copy a subtree once or in an array. Each copy takes another offset and another Z rotation around the parent-space pivot. |
+| `repaint` | Replace matching `source` material names under `root` with `material` or restore them with `null`. |
+| `animate` | Set the complete `timeline`. Use `null` to remove animation. |
+| `track` | Add or replace one `track` by object and channel on an existing timeline. |
+| `key` | Insert or replace a single `frame` and `value` for an object and channel. A new channel starts linear. Use `null` to remove a key. |
+| `untrack` | Remove the given `object` and `channel`. Removing the last track returns to a still scene. |
 | `splice` | Replace part of a vertices, faces, outline, profile, points or Boolean steps array. Update affected face indices in the same batch. |
 
 ```python
@@ -72,6 +99,45 @@ print(diff(initial.scene, draft.scene))
 saved = project.accept(draft.number, base=initial.number)
 project.restore(initial.number, base=saved.number)
 ```
+
+## Animation and shot planning
+
+```python
+from blender_sdk import Blender, Box, Keyframe, Node, Render, Scene, Timeline, Track
+
+scene = Scene(
+    nodes=(Node(name="Product", geometry=Box(), bevel=0.08),),
+    render=Render(width=480, height=320, samples=4),
+    timeline=Timeline(end=48, fps=24, tracks=(
+        Track(object="Product", channel="location", easing="smooth",
+              keys=(Keyframe(frame=48, value=(2, 0, 0)),)),
+        Track(object="Camera", channel="orbit",
+              keys=(Keyframe(frame=48, value=120),)),
+    )),
+)
+with Blender(timeout=900).session() as worker:
+    shot = worker.follow(scene, "Product", margin=0.12)
+    worker.storyboard(shot, frames=(1, 12, 24, 36, 48)).save("build/board")
+    worker.build(shot, "build/shot", formats=("blend", "mp4"))
+```
+
+A timeline covers integer frames 1 through `end` inclusive, at `fps` frames per second. The first pose comes from the scene. Keys start at frame 2, increase strictly and contain absolute values. Interpolation is `linear`, `smooth` (cubic smoothstep per interval) or `hold` (step at the next key). Values hold after the last key. `scene.at(frame)` returns a static, independently editable pose without launching Blender. Renaming a tracked object retargets the track. Cascading a node removal also removes tracks on its descendants.
+
+| Target | Channels |
+| --- | --- |
+| Node or group | Local `location`, `rotation` in XYZ Euler degrees, positive `scale` |
+| Camera | World `location`, `target`, `orbit` in degrees about world Z, perspective `lens_mm` or orthographic `ortho_scale` |
+| Light | World `location`, `power` and a `target` for area or sun lights |
+
+`orbit` rotates the initial camera-to-target offset around the current target. Its angle starts at zero. It cannot coexist with a camera `location` track. Keep aimed objects away from their targets during the motion.
+
+`worker.follow` uses Blender's evaluated meshes to replace the camera's position, aim and orthographic scale with ordinary timeline data. It preserves the sampled view directions and perspective lens animation. It uses the subject's frame margin when available and otherwise defaults to 8%. The original scene remains unchanged.
+
+- `mode="steady"` follows the translation of the subject root, aiming at the initial bounds center plus that translation. A single distance or orthographic scale accommodates every sample. This avoids zoom changes as the subject rotates.
+- `mode="tight"` fits the full subtree separately at each sample. It works well when the subject changes size or moves within a stationary group.
+- `step=1` samples every frame. Larger steps reduce work and linearly interpolate between samples, including the final frame. Unsampled frames can stray outside the requested border. Tracking fits geometry, including hidden surfaces. It does not search for unobstructed views or enforce minimum fill. Recompute the shot when the subject motion changes.
+
+`worker.storyboard` defaults to six evenly spaced frames, or one per frame on shorter clips. Request up to twelve in increasing order. The focus controls measurements while the authored camera path stays intact. Each row includes the frame, time in seconds, first-hit image coverage, visible box, brightness and warnings. Pass `checks=True` to include unmet constraints on the selected frames. Normal measure, repair and guarded tool export operate on frame 1. Call `worker.check(scene.at(frame))` to inspect a particular pose.
 
 ## Measure and repair
 
@@ -126,9 +192,11 @@ Object masks sample the nearest surface on a grid. Thin, hidden and transparent 
 | --- | --- |
 | `scene.json` | Normalized model |
 | `manifest.json` | Input digest, artifact hashes and sizes, node metrics and reuse counts |
-| `scene.blend` | Editable scene, including a snapshot of the model in a text block |
-| `scene.glb` | Binary glTF with applied modifiers and camera, omitting studio lights |
-| `scene.png` | RGBA still from the authored camera, rendered with Cycles |
+| `scene.blend` | Editable scene, a snapshot of the model in a text block, and native actions for motion |
+| `scene.glb` | Binary glTF with applied modifiers, camera and a shared transform clip when animated. Studio lights and animated lens properties are omitted. |
+| `scene.png` | RGBA still of frame 1 from the authored camera, rendered with Cycles |
+| `scene.mp4` | Silent H.264 video rendered by Blender. Requires a timeline, even image dimensions and FFmpeg support in Blender. |
+| `assets/<id>/` | A referenced `meshes.blend` and `asset.json` for rebuilding the model |
 
 A build stages files beside its destination and publishes the directory after success. Existing destinations are refused. Catch `pydantic.ValidationError` for model errors, `BuildError` for worker errors, `Conflict` for stale writes and `OSError` for filesystem failures. See the [agent guide](agents.md) for tool-level errors and operating limits.
 
@@ -144,4 +212,4 @@ blender-sdk tools > tools.json
 blender-sdk tools --format functions > functions.json
 ```
 
-Useful next projects include animation tracks and reusable asset libraries. Include a small reproducing scene and a test when contributing a change.
+Include a small reproducing scene and a test when contributing a change.

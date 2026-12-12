@@ -1,10 +1,12 @@
 """Build Blender scenes from Python or JSON."""
 
+from .assets import Asset, AssetLibrary, AssetPart, Placement
 from .commands import catalog
 from .editing import apply_edits, diff
 from .model import (
     CSG,
     Align,
+    AssetMesh,
     Boolean,
     Box,
     Camera,
@@ -15,6 +17,7 @@ from .model import (
     Frame,
     Geometry,
     Inside,
+    Keyframe,
     Lathe,
     Light,
     Material,
@@ -24,7 +27,9 @@ from .model import (
     Scene,
     Sphere,
     Support,
+    Timeline,
     Torus,
+    Track,
     Tube,
 )
 from .preview import Preview, View
@@ -32,11 +37,16 @@ from .project import Conflict, Draft, Project, Revision
 from .repair import ExposureGoal, Repair
 from .runner import Blender, BuildError, BuildResult, Format
 from .session import Session
+from .storyboard import Storyboard
 from .toolbox import Limits, Reply, Toolbox
 
 __all__ = [
     "CSG",
     "Align",
+    "Asset",
+    "AssetLibrary",
+    "AssetMesh",
+    "AssetPart",
     "Blender",
     "Boolean",
     "Box",
@@ -54,12 +64,14 @@ __all__ = [
     "Frame",
     "Geometry",
     "Inside",
+    "Keyframe",
     "Lathe",
     "Light",
     "Limits",
     "Material",
     "Mesh",
     "Node",
+    "Placement",
     "Preview",
     "Project",
     "Render",
@@ -69,9 +81,12 @@ __all__ = [
     "Scene",
     "Session",
     "Sphere",
+    "Storyboard",
     "Support",
+    "Timeline",
     "Toolbox",
     "Torus",
+    "Track",
     "Tube",
     "View",
     "apply_edits",
